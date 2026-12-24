@@ -1,0 +1,1632 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Constaphonix</title>
+<link rel="icon" type="image/png" href="/logo_flat.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --red:#8B1A1A;--red-lt:#F5ECEC;--red-md:#C0392B;
+  --cream:#FAF8F4;--parch:#F2EDE4;--border:#D9CFC4;
+  --text:#1C1008;--muted:#7A6A58;
+  --s-bg:#EAF3DE;--s-txt:#27500A;--s-brd:#C0DD97;
+  --w-bg:#FDF3DC;--w-txt:#7A4F00;--w-brd:#F0C060;
+  --d-bg:#FCEBEB;--d-txt:#791F1F;--d-brd:#F7C1C1;
+  --i-bg:#EAF1FB;--i-txt:#185FA5;--i-brd:#B5D4F4;
+  --r:10px;--rs:6px;
+  --serif:'EB Garamond',Georgia,serif;
+  --sans:'Inter',-apple-system,sans-serif;
+  --shadow:0 1px 4px rgba(0,0,0,.08),0 2px 12px rgba(0,0,0,.05);
+}
+body{font-family:var(--sans);color:var(--text);background:#fff;min-height:100vh}
+.hidden{display:none!important}
+.spin{animation:spin 1s linear infinite;display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* SPLASH */
+#splash{display:flex;align-items:center;justify-content:center;min-height:100vh;background:#000000}
+#splash-logo{width:min(320px,75vw);cursor:pointer}
+
+/* LOADING */
+#loading{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;gap:12px;color:var(--muted);font-size:14px;background:#fff}
+#loading img{width:70px}
+
+/* LOGIN */
+#login-page{display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--cream)}
+#login-page::before{content:'';position:fixed;top:0;left:0;right:0;height:6px;background:var(--red)}
+.login-card{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:2.5rem 2rem;width:100%;max-width:400px;box-shadow:var(--shadow)}
+.login-logo{display:flex;flex-direction:column;align-items:center;margin-bottom:2rem;gap:10px}
+.login-logo img{width:90px}
+.login-name{font-family:var(--serif);font-size:26px;font-weight:600;color:var(--red)}
+.login-sub{font-size:12px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.field-group{margin-bottom:1rem}
+.field-group label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px;font-weight:500;text-transform:uppercase;letter-spacing:.04em}
+.field-group input{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:var(--rs);background:var(--cream);color:var(--text);font-size:14px;font-family:var(--sans);outline:none}
+.field-group input:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(139,26,26,.1)}
+.btn-primary{width:100%;padding:11px;background:var(--red);color:#fff;border:none;border-radius:var(--rs);font-size:14px;font-weight:500;cursor:pointer;font-family:var(--sans)}
+.btn-primary:hover{background:var(--red-md)}
+.btn-primary:disabled{opacity:.6;cursor:not-allowed}
+.login-hint{font-size:12px;color:var(--muted);text-align:center;margin-top:1rem}
+.login-hint a{color:var(--red);cursor:pointer}
+
+/* APP */
+#app{display:flex;flex-direction:column;min-height:100vh;max-width:1120px;margin:0 auto;padding-bottom:4rem}
+nav{background:#fff;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.nav-inner{max-width:1120px;margin:0 auto;display:flex;align-items:center;padding:0 1.25rem;height:60px;gap:4px}
+.nav-logo{display:flex;align-items:center;gap:10px;margin-right:1.5rem;cursor:pointer;flex-shrink:0}
+.nav-logo img{width:36px}
+.nav-logo-name{font-family:var(--serif);font-size:17px;font-weight:600;color:var(--red);line-height:1.1}
+.nav-logo-sub{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.nav-links{display:flex;gap:1px;flex:1;overflow-x:auto;scrollbar-width:none}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-btn{display:flex;align-items:center;gap:6px;padding:7px 11px;border-radius:var(--rs);font-size:13px;color:var(--muted);cursor:pointer;white-space:nowrap;border:none;background:none;font-family:var(--sans)}
+.nav-btn:hover{background:var(--red-lt);color:var(--red)}
+.nav-btn.active{background:var(--red-lt);color:var(--red);font-weight:500}
+.nav-right{display:flex;align-items:center;gap:8px;margin-left:auto;flex-shrink:0}
+.badge{display:inline-flex;align-items:center;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:500}
+.badge-admin{background:var(--red-lt);color:var(--red)}
+.badge-member{background:var(--parch);color:var(--muted)}
+.avatar-btn{width:34px;height:34px;border-radius:50%;background:var(--red);color:#fff;border:none;cursor:pointer;font-size:12px;font-weight:600;font-family:var(--sans)}
+
+/* PAGE */
+.page{padding:2rem 1.5rem;flex:1;background:var(--cream)}
+.page-title{font-family:var(--serif);font-size:26px;font-weight:600;color:var(--red);margin-bottom:4px}
+.page-sub{font-size:13px;color:var(--muted);margin-bottom:1.5rem}
+.page-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:1.5rem}
+
+/* CARDS */
+.card{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:1.25rem 1.5rem;margin-bottom:1rem;box-shadow:var(--shadow)}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1rem;margin-bottom:1.75rem}
+.metric-card{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:1rem 1.25rem;box-shadow:var(--shadow)}
+.metric-val{font-family:var(--serif);font-size:32px;font-weight:600;color:var(--red)}
+.metric-lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-top:2px}
+.section-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:.9rem;flex-wrap:wrap;gap:.5rem}
+.section-hd h2{font-family:var(--serif);font-size:18px;font-weight:600;color:var(--text)}
+
+/* HERO */
+.hero{background:var(--red);border-radius:var(--r);padding:1.5rem 2rem;margin-bottom:1.75rem;display:flex;align-items:center;gap:1.5rem;color:#fff;position:relative;overflow:hidden}
+.hero::after{content:'';position:absolute;right:-20px;top:-20px;width:140px;height:140px;background:rgba(255,255,255,.06);border-radius:50%}
+.hero img{width:70px;filter:brightness(0) invert(1);opacity:.9;position:relative;z-index:1;flex-shrink:0}
+.hero-text{position:relative;z-index:1}
+.hero-greeting{font-family:var(--serif);font-size:22px;font-weight:600}
+.hero-date{font-size:13px;opacity:.8;margin-top:3px}
+
+/* ITEMS */
+.item-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.item-row:last-child{border-bottom:none}
+.item-icon{width:36px;height:36px;border-radius:var(--rs);background:var(--parch);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:18px}
+.item-icon.red{background:var(--red-lt)}
+.item-main{flex:1;min-width:0}
+.item-title{font-size:14px;font-weight:500}
+.item-meta{font-size:12px;color:var(--muted);margin-top:1px}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border:1px solid var(--border);border-radius:var(--rs);font-size:13px;cursor:pointer;background:#fff;color:var(--text);font-family:var(--sans);white-space:nowrap}
+.btn:hover{background:var(--parch)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-sm{padding:5px 10px;font-size:12px}
+.btn-red{background:var(--red);color:#fff;border-color:var(--red)}
+.btn-red:hover{background:var(--red-md);color:#fff}
+.btn-danger{color:var(--d-txt);border-color:var(--d-brd)}
+.btn-danger:hover{background:var(--d-bg)}
+.btn-yes{background:var(--s-bg);color:var(--s-txt);border-color:var(--s-brd)}
+.btn-maybe{background:var(--w-bg);color:var(--w-txt);border-color:var(--w-brd)}
+.btn-no{background:var(--d-bg);color:var(--d-txt);border-color:var(--d-brd)}
+
+/* PILLS */
+.pill{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:500}
+.pill-yes{background:var(--s-bg);color:var(--s-txt)}
+.pill-maybe{background:var(--w-bg);color:var(--w-txt)}
+.pill-no{background:var(--d-bg);color:var(--d-txt)}
+.pill-red{background:var(--red-lt);color:var(--red)}
+.pill-neutral{background:var(--parch);color:var(--muted)}
+
+/* ALERT */
+.alert{padding:.75rem 1rem;border-radius:var(--rs);font-size:13px;margin-bottom:1rem;display:flex;align-items:flex-start;gap:8px}
+.alert-info{background:var(--i-bg);color:var(--i-txt);border:1px solid var(--i-brd)}
+.alert-danger{background:var(--d-bg);color:var(--d-txt);border:1px solid var(--d-brd)}
+
+/* TABS */
+.tabs{display:flex;border-bottom:1px solid var(--border);margin-bottom:1.25rem;overflow-x:auto;scrollbar-width:none}
+.tab{display:flex;align-items:center;gap:6px;padding:10px 16px;font-size:13px;color:var(--muted);cursor:pointer;border:none;background:none;font-family:var(--sans);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.tab.active{color:var(--red);border-bottom-color:var(--red);font-weight:500}
+
+/* FORMS */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem}
+.form-grid.single{grid-template-columns:1fr}
+.form-field label{display:block;font-size:11px;color:var(--muted);margin-bottom:5px;font-weight:500;text-transform:uppercase;letter-spacing:.05em}
+.form-field input,.form-field select,.form-field textarea{width:100%;padding:9px 11px;border:1px solid var(--border);border-radius:var(--rs);background:var(--cream);color:var(--text);font-size:13px;font-family:var(--sans);outline:none}
+.form-field textarea{resize:vertical;min-height:90px}
+.form-field input:focus,.form-field select:focus,.form-field textarea:focus{border-color:var(--red)}
+.form-hint{font-size:11px;color:var(--muted);margin-top:4px}
+
+/* MODAL */
+.modal-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.45);z-index:200;display:flex;align-items:center;justify-content:center;padding:1rem}
+.modal{background:#fff;border-radius:var(--r);padding:1.75rem;width:100%;max-width:520px;max-height:88vh;overflow-y:auto;box-shadow:0 4px 32px rgba(0,0,0,.15)}
+.modal-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem}
+.modal-title{font-family:var(--serif);font-size:20px;font-weight:600;color:var(--red)}
+.modal-close{background:none;border:none;cursor:pointer;color:var(--muted);font-size:22px;line-height:1;padding:2px;border-radius:4px}
+.modal-footer{display:flex;gap:8px;justify-content:flex-end;margin-top:1rem}
+
+/* REHEARSAL */
+.reh-border{border-left:3px solid var(--red);padding-left:14px}
+.reh-meta{font-size:13px;color:var(--muted);margin-top:3px}
+.rsvp-group{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.voice-counts{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.vc-badge{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:20px;font-size:11px;font-weight:500;background:var(--parch);color:var(--muted);border:1px solid var(--border)}
+
+/* AUDIO */
+.audio-card{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:1rem 1.25rem;margin-bottom:.75rem;display:flex;align-items:center;gap:14px;box-shadow:var(--shadow)}
+.audio-card:hover{border-color:rgba(139,26,26,.3)}
+.play-btn{width:42px;height:42px;border-radius:50%;background:var(--red);color:#fff;border:none;cursor:pointer;font-size:18px;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.play-btn:hover{background:var(--red-md)}
+.audio-info{flex:1;min-width:0}
+.audio-title{font-size:14px;font-weight:500}
+.audio-desc{font-size:12px;color:var(--muted);margin-top:2px}
+.progress-bar{width:100%;height:5px;background:var(--parch);border-radius:3px;margin-top:9px;overflow:hidden;cursor:pointer}
+.progress-fill{height:5px;background:var(--red);border-radius:3px;transition:width .1s}
+
+/* SEARCH */
+.search-wrap{position:relative;margin-bottom:1rem}
+.search-wrap input{width:100%;padding:10px 12px 10px 38px;border:1px solid var(--border);border-radius:var(--rs);background:#fff;color:var(--text);font-size:14px;outline:none;font-family:var(--sans)}
+.search-wrap input:focus{border-color:var(--red)}
+.search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+
+/* CHIPS */
+.chip-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1.25rem}
+.chip{padding:5px 13px;border-radius:20px;font-size:12px;font-weight:500;border:1px solid var(--border);cursor:pointer;background:#fff;color:var(--muted)}
+.chip:hover,.chip.active{background:var(--red-lt);color:var(--red);border-color:var(--red)}
+
+/* UPLOAD AREA */
+.upload-area{border:2px dashed var(--border);border-radius:var(--rs);padding:1.5rem;text-align:center;cursor:pointer;background:var(--cream);transition:all .15s}
+.upload-area:hover,.upload-area.over{border-color:var(--red);background:var(--red-lt)}
+.upload-area input[type=file]{display:none}
+.upload-lbl{font-size:13px;color:var(--muted)}
+.upload-name{font-size:13px;color:var(--red);font-weight:500;margin-top:4px}
+.upload-prog{display:none;margin-top:8px}
+.upload-prog-bar{height:4px;background:var(--border);border-radius:2px;margin-top:4px;overflow:hidden}
+.upload-prog-fill{height:4px;background:var(--red);width:0%;transition:width .3s;border-radius:2px}
+
+/* TABLE */
+.data-table{width:100%;border-collapse:collapse;font-size:13px}
+.data-table th{text-align:left;padding:8px 10px;color:var(--muted);font-weight:500;border-bottom:1px solid var(--border);font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+.data-table td{padding:10px;border-bottom:1px solid var(--border)}
+.data-table tr:last-child td{border-bottom:none}
+.data-table tbody tr:hover td{background:var(--cream)}
+
+/* VOICE */
+.voice{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:500}
+.v-S{background:#EEEDFE;color:#3C3489}.v-A{background:#E1F5EE;color:#085041}
+.v-T{background:#FBEAF0;color:#72243E}.v-B{background:#FDF3DC;color:#7A4F00}
+.v-custom{background:var(--parch);color:var(--muted)}
+
+/* LYRIC */
+.lyric-pre{font-family:var(--serif);font-size:16px;line-height:2.1;white-space:pre-wrap}
+.check-row{display:flex;align-items:center;gap:8px;margin-bottom:.75rem;font-size:13px}
+.check-row input{width:auto;accent-color:var(--red)}
+
+/* CALENDAR */
+.cal-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.cal-month{font-family:var(--serif);font-size:17px;font-weight:600}
+.cal-head{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:4px}
+.cal-head-cell{text-align:center;font-size:11px;color:var(--muted);padding:4px 0;font-weight:500;text-transform:uppercase}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.cal-cell{min-height:56px;border-radius:var(--rs);padding:5px 6px;border:1px solid transparent;background:#fff;cursor:pointer}
+.cal-cell:hover{background:var(--red-lt)}
+.cal-cell.today{border-color:var(--red);background:var(--red-lt)}
+.cal-cell.other .cal-day{opacity:.25}
+.cal-cell.other{background:transparent}
+.cal-ev{font-size:10px;background:var(--red);color:#fff;border-radius:3px;padding:1px 5px;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ical-box{background:var(--cream);border-radius:var(--rs);padding:10px 14px;display:flex;align-items:center;gap:10px;border:1px solid var(--border);margin-bottom:.75rem}
+.ical-url{flex:1;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:monospace}
+
+/* PROFILE */
+.profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem}
+.profile-label{font-size:11px;color:var(--muted);font-weight:500;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.profile-value{font-size:14px;font-weight:500}
+
+
+/* HAMBURGER */
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:8px;background:none;border:none}
+.hamburger span{display:block;width:22px;height:2px;background:var(--text);border-radius:2px;transition:all .2s}
+.hamburger.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.hamburger.open span:nth-child(2){opacity:0}
+.hamburger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+.mob-overlay{display:none;position:fixed;top:60px;left:0;right:0;bottom:0;background:rgba(0,0,0,.45);z-index:150}
+.mob-overlay.open{display:block}
+.mob-panel{background:#fff;border-bottom:1px solid var(--border);box-shadow:0 4px 16px rgba(0,0,0,.12)}
+.mob-btn{display:flex;align-items:center;width:100%;padding:14px 1.5rem;border:none;background:none;font-family:var(--sans);font-size:15px;color:var(--text);cursor:pointer;text-align:left;border-bottom:1px solid var(--border)}
+.mob-btn:last-child{border-bottom:none}
+.mob-btn.active{color:var(--red);background:var(--red-lt);font-weight:500}
+.mob-btn:hover{background:var(--parch)}
+.mob-logout{color:var(--d-txt)}
+@media(max-width:700px){
+  .nav-links{display:none!important}
+  .hamburger{display:flex}
+  .nav-right{display:none!important}
+}
+@media(min-width:701px){
+  .mob-overlay{display:none!important}
+}
+/* TOAST */
+#toast{position:fixed;bottom:1.5rem;right:1.5rem;background:var(--red);color:#fff;padding:.75rem 1.1rem;border-radius:var(--rs);font-size:13px;z-index:300;opacity:0;transition:opacity .2s;pointer-events:none;max-width:300px}
+#toast.show{opacity:1}
+
+/* VERSION */
+#version-bar{position:fixed;bottom:0;left:0;right:0;background:var(--red);color:rgba(255,255,255,.8);font-size:11px;text-align:center;padding:4px 0;letter-spacing:.05em;z-index:999;font-family:monospace}
+
+@media(max-width:700px){
+  .nav-btn span{display:none}.nav-btn{padding:8px}.nav-logo-sub{display:none}
+  .page{padding:1.25rem 1rem}.card-grid{grid-template-columns:repeat(2,1fr)}
+  .form-grid{grid-template-columns:1fr}.hero img{width:48px}.profile-grid{grid-template-columns:1fr}
+}
+@media(max-width:400px){.card-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div id="splash">
+  <img id="splash-logo" src="/logo_3d.png" alt="Constaphonix">
+</div>
+
+<div id="loading" class="hidden">
+  <img src="/logo_flat.png" alt="">
+  <div class="spin" style="font-size:28px;color:var(--red)">&#8635;</div>
+  <div>Wird geladen&hellip;</div>
+</div>
+
+<div id="login-page" class="hidden">
+  <div class="login-card">
+    <div class="login-logo">
+      <img src="/logo_flat.png" alt="Logo">
+      <div class="login-name">Constaphonix</div>
+      <div class="login-sub">Mitgliederportal</div>
+    </div>
+    <div id="login-alert" class="alert alert-danger hidden"></div>
+    <div class="field-group"><label>E-Mail</label><input id="login-email" type="email" autocomplete="email"></div>
+    <div class="field-group"><label>Passwort</label><input id="login-pw" type="password" autocomplete="current-password"></div>
+    <button class="btn-primary" id="login-btn">Anmelden</button>
+    <p class="login-hint"><a id="forgot-link">Passwort vergessen?</a></p>
+  </div>
+</div>
+
+<div id="app" class="hidden">
+  <nav>
+    <div class="nav-inner">
+      <div class="nav-logo" id="nav-logo">
+        <img src="/logo_flat.png" alt="Logo">
+        <div><div class="nav-logo-name">Constaphonix</div><div class="nav-logo-sub">Mitglieder</div></div>
+      </div>
+      <div class="nav-links" id="nav-links"></div>
+      <div class="nav-right">
+        <span class="badge" id="nav-badge"></span>
+        <button class="avatar-btn" id="avatar-btn"></button>
+      </div>
+      <button class="hamburger" id="hamburger-btn" aria-label="Menu"><span></span><span></span><span></span></button>
+    </div>
+  </nav>
+  <div class="mob-overlay" id="mob-overlay"><div class="mob-panel" id="mob-panel"></div></div>
+  <div id="page-content"></div>
+</div>
+
+<div id="modal-container"></div>
+<div id="toast"></div>
+<div id="version-bar">Constaphonix &nbsp;&middot;&nbsp; CL v1.00.02</div>
+
+<script>
+"use strict";
+var API="/api";
+var MONTHS=["Januar","Februar","M\u00e4rz","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
+var DAYS=["Mo","Di","Mi","Do","Fr","Sa","So"];
+var DEFAULT_LOC="Haus zum R\u00fcden, Limmatquai 42, 8001 Z\u00fcrich";
+
+var S={user:null,rehearsals:[],songs:[],lyrics:[],users:[],settings:{},
+  page:"dashboard",calYear:new Date().getFullYear(),calMonth:new Date().getMonth(),
+  selLyric:null,hilfeTab:"user",songFilter:"alle",songFilterV:"alle",songFilterS:"alle",songFilterL:"alle",probenTab:"upcoming",kalTab:"month",adminTab:"mitglieder",
+  attendance:null};
+var currentAudio=null,currentSongId=null;
+
+function ge(id){return document.getElementById(id);}
+function ce(tag,attrs,children){
+  var el=document.createElement(tag);
+  if(attrs)Object.keys(attrs).forEach(function(k){
+    if(k==="cls")el.className=attrs[k];
+    else if(k==="html")el.innerHTML=attrs[k];
+    else if(k==="text")el.textContent=attrs[k];
+    else if(k==="style")el.style.cssText=attrs[k];
+    else if(k.substr(0,2)==="on")el.addEventListener(k.substr(2),attrs[k]);
+    else el.setAttribute(k,attrs[k]);
+  });
+  if(children)(Array.isArray(children)?children:[children]).forEach(function(c){
+    if(c)el.appendChild(typeof c==="string"?document.createTextNode(c):c);
+  });
+  return el;
+}
+function show(id){var e=ge(id);if(e)e.classList.remove("hidden");}
+function hide(id){var e=ge(id);if(e)e.classList.add("hidden");}
+function ini(n){return(n||"").split(" ").map(function(x){return x[0]||"";}).join("").slice(0,2).toUpperCase();}
+function fmt(d){try{return new Date(d+"T00:00:00").toLocaleDateString("de-CH",{weekday:"short",day:"numeric",month:"long"});}catch(e){return d;}}
+function toast(msg){var t=ge("toast");t.textContent=msg;t.classList.add("show");setTimeout(function(){t.classList.remove("show");},2400);}
+function voiceTypes(forSongs){
+  var key=forSongs?"voice_types_songs":"voice_types";
+  return(S.settings[key]||"Bariton,Oberer Tenor,Unterer Tenor,Bass,Zusammen").split(",").map(function(v){return v.trim();}).filter(function(v){return v;});
+}
+function vbadge(v){
+  var clsMap={S:"v-S",A:"v-A",T:"v-T",B:"v-B"};
+  var cls=clsMap[v]||"v-custom";
+  // Show full name — no abbreviation mapping that could cause confusion
+  return ce("span",{cls:"voice "+cls,text:v||"?"});
+}
+
+// API
+function apiFetch(path,opts){
+  return fetch(API+path,Object.assign({credentials:"include",headers:{"Content-Type":"application/json"}},opts||{}))
+    .then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.error||"Fehler "+r.status);return d;});});
+}
+function apiGet(p){return apiFetch(p,{method:"GET"});}
+function apiPost(p,b){return apiFetch(p,{method:"POST",body:JSON.stringify(b)});}
+function apiPut(p,b){return apiFetch(p,{method:"PUT",body:JSON.stringify(b)});}
+function apiDel(p){return apiFetch(p,{method:"DELETE"});}
+
+// SPLASH - only logo clickable
+ge("version-bar").style.display="none";
+ge("splash-logo").addEventListener("click",startApp);
+function startApp(){
+  hide("splash");show("loading");
+  apiGet("/login.php").then(function(u){S.user=u;return loadAll();}).then(renderApp)
+    .catch(function(){hide("loading");show("login-page");ge("version-bar").style.display="";setupLogin();});
+}
+
+function loadAll(){
+  return Promise.all([apiGet("/rehearsals.php"),apiGet("/songs.php"),apiGet("/lyrics.php"),apiGet("/users.php"),apiGet("/settings.php")])
+    .then(function(r){
+      var rd=r[0]; S.rehearsals=rd.rehearsals||rd; S.attendance=rd.attendance||null;
+      S.songs=r[1]; S.lyrics=r[2]; S.users=r[3]; S.settings=r[4];
+    });
+}
+
+// LOGIN
+function setupLogin(){
+  ge("login-btn").addEventListener("click",doLogin);
+  ge("login-email").addEventListener("keydown",function(e){if(e.key==="Enter")doLogin();});
+  ge("login-pw").addEventListener("keydown",function(e){if(e.key==="Enter")doLogin();});
+  ge("forgot-link").addEventListener("click",doForgot);
+}
+function doLogin(){
+  var email=ge("login-email").value.trim(),pw=ge("login-pw").value;
+  if(!email||!pw){showLE("Bitte E-Mail und Passwort eingeben");return;}
+  ge("login-btn").disabled=true;ge("login-btn").textContent="Anmelden\u2026";
+  apiPost("/login.php",{email:email,password:pw}).then(function(u){
+    S.user=u;hide("login-page");show("loading");ge("version-bar").style.display="";loadAll().then(renderApp);
+  }).catch(function(e){showLE(e.message);ge("login-btn").disabled=false;ge("login-btn").textContent="Anmelden";});
+}
+function showLE(msg){var a=ge("login-alert");a.textContent=msg;a.classList.remove("hidden");}
+function doForgot(){
+  var email=ge("login-email").value.trim();if(!email){showLE("Bitte E-Mail eingeben");return;}
+  apiPost("/reset_password.php",{email:email}).then(function(){showLE("Falls die E-Mail existiert, wurde ein Link gesendet.");}).catch(function(){});
+}
+function doLogout(){
+  apiDel("/login.php").catch(function(){});
+  S.user=null;hide("app");show("splash");
+}
+
+function renderApp(){
+  hide("loading");
+  ge("nav-logo").addEventListener("click",function(){showPage("dashboard");});
+  var nb=ge("nav-badge");nb.textContent=S.user.role==="admin"?"Admin":"Mitglied";
+  nb.className="badge "+(S.user.role==="admin"?"badge-admin":"badge-member");
+  ge("avatar-btn").textContent=ini(S.user.name);ge("avatar-btn").title="Abmelden";
+  ge("avatar-btn").addEventListener("click",doLogout);
+  show("app");ge("version-bar").style.display="";renderNav();showPage("dashboard");initHamburger();
+}
+
+var NAV=[
+  {id:"dashboard",label:"Übersicht"},
+  {id:"proben",label:"Proben"},
+  {id:"songs",label:"Aufnahmen"},
+  {id:"texte",label:"Liedtexte"},
+  {id:"profil",label:"Profil"},
+  {id:"admin",label:"Admin",adminOnly:true},
+  {id:"hilfe",label:"Hilfe"}
+];
+function renderNav(){
+  var nl=ge("nav-links");nl.innerHTML="";
+  NAV.filter(function(n){return !n.adminOnly||S.user.role==="admin";}).forEach(function(n){
+    var extraStyle=n.adminOnly?"color:var(--red);font-weight:500":"";
+    var btn=ce("button",{cls:"nav-btn"+(S.page===n.id?" active":""),html:"<span>"+n.label+"</span>",style:extraStyle});
+    btn.addEventListener("click",(function(id){return function(){showPage(id);};})(n.id));nl.appendChild(btn);
+  });
+}
+function showPage(id){
+  S.page=id;renderNav();
+  var c=ge("page-content");c.innerHTML="";
+  if(id==="dashboard")    c.appendChild(buildDashboard());
+  else if(id==="proben")  c.appendChild(buildProben());
+  else if(id==="songs")   c.appendChild(buildSongs());
+  else if(id==="texte")   c.appendChild(buildTexte());
+  else if(id==="profil")  c.appendChild(buildProfil());
+  else if(id==="admin"&&S.user.role==="admin")c.appendChild(buildAdmin());
+  else if(id==="hilfe")c.appendChild(buildHilfe());
+}
+
+// ── DASHBOARD ──
+function buildDashboard(){
+  var today=new Date().toISOString().split("T")[0];
+  var upcoming=S.rehearsals.filter(function(r){return r.date>=today;}).sort(function(a,b){return a.date.localeCompare(b.date);});
+  var next=upcoming[0];
+  var openCount=upcoming.filter(function(r){return !r.my_rsvp;}).length;
+  var cancelCount=S.rehearsals.filter(function(r){return r.my_rsvp==="no";}).length;
+  var pct=S.attendance?S.attendance.pct:null;
+  var dateStr=new Date().toLocaleDateString("de-CH",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  var page=ce("div",{cls:"page"});
+
+  var hero=ce("div",{cls:"hero"});
+  hero.appendChild(ce("img",{src:"/logo_flat.png",alt:"Logo",style:"width:70px;filter:none;opacity:1;flex-shrink:0;position:relative;z-index:1"}));
+  var ht=ce("div",{cls:"hero-text",style:"position:relative;z-index:1"});
+  ht.appendChild(ce("div",{cls:"hero-greeting",text:"Willkommen, "+(S.user.name.split(" ")[0])+"!"}));
+  ht.appendChild(ce("div",{cls:"hero-date",text:dateStr})); hero.appendChild(ht); page.appendChild(hero);
+
+  var grid=ce("div",{cls:"card-grid"});
+  grid.appendChild(mkMetric(upcoming.length,"Kommende Proben",null));
+  var om=mkMetric(openCount,"Offene R\u00fcckmeldungen",openCount>0?"var(--red)":null);
+  if(openCount>0){om.style.cursor="pointer";om.addEventListener("click",function(){showPage("proben");});}
+  grid.appendChild(om);
+  grid.appendChild(mkMetric(cancelCount,"Meine Absagen",cancelCount>0?"var(--d-txt)":null));
+  var attCard=ce("div",{cls:"metric-card"});
+  var totalProben=S.rehearsals.length;
+  var zugesagt=S.rehearsals.filter(function(r){return r.my_rsvp==="yes";}).length;
+  attCard.appendChild(ce("div",{cls:"metric-val",style:"color:var(--red)",text:zugesagt+" / "+totalProben}));
+  attCard.appendChild(ce("div",{cls:"metric-lbl",text:"Proben zugesagt"}));
+  grid.appendChild(attCard); page.appendChild(grid);
+
+  if(next){
+    var nc=ce("div",{cls:"card"});
+    var nhd=ce("div",{cls:"section-hd"}); nhd.appendChild(ce("h2",{text:"N\u00e4chste Probe"}));
+    var nb2=ce("button",{cls:"btn btn-sm",text:"Zu den Proben"}); nb2.addEventListener("click",function(){showPage("proben");}); nhd.appendChild(nb2); nc.appendChild(nhd);
+    var rb=ce("div",{cls:"reh-border"});
+    rb.appendChild(ce("div",{style:"font-weight:600;font-size:15px;margin-bottom:4px",text:next.title}));
+    var ts=fmtTime(next.time,next.time_to);
+    rb.appendChild(ce("div",{cls:"reh-meta",text:"\uD83D\uDCC5 "+fmt(next.date)+(ts?" \u00b7 "+ts:"")}));
+    if(next.location)rb.appendChild(ce("div",{cls:"reh-meta",text:"\uD83D\uDCCD "+next.location}));
+    nc.appendChild(rb); page.appendChild(nc);
+  }
+
+  var sc=ce("div",{cls:"card"}),shd=ce("div",{cls:"section-hd"}); shd.appendChild(ce("h2",{text:"Neueste Aufnahmen"}));
+  var sb=ce("button",{cls:"btn btn-sm",text:"Zu den Aufnahmen"}); sb.addEventListener("click",function(){showPage("songs");}); shd.appendChild(sb); sc.appendChild(shd);
+  if(S.songs.length===0) sc.appendChild(ce("div",{style:"font-size:13px;color:var(--muted)",text:"Noch keine Songs vorhanden."}));
+  else S.songs.slice(0,3).forEach(function(s){sc.appendChild(mkItemRow("\uD83C\uDFB5",s.title,(s.lied||"")+(s.stimmlage?" \u00b7 "+s.stimmlage:""),true));});
+  page.appendChild(sc);
+
+  var lc=ce("div",{cls:"card"}),lhd=ce("div",{cls:"section-hd"}); lhd.appendChild(ce("h2",{text:"Neueste Liedtexte"}));
+  var lb=ce("button",{cls:"btn btn-sm",text:"Zu den Liedtexten"}); lb.addEventListener("click",function(){showPage("texte");}); lhd.appendChild(lb); lc.appendChild(lhd);
+  if(S.lyrics.length===0) lc.appendChild(ce("div",{style:"font-size:13px;color:var(--muted)",text:"Noch keine Liedtexte vorhanden."}));
+  else S.lyrics.slice(0,3).forEach(function(l){lc.appendChild(mkItemRow("\uD83D\uDCC4",l.title,l.type==="pdf"?"\uD83D\uDCC5 PDF":l.type,false));});
+  page.appendChild(lc);
+  return page;
+}
+function mkMetric(val,lbl,color){
+  var c=ce("div",{cls:"metric-card"});
+  c.appendChild(ce("div",{cls:"metric-val",style:color?"color:"+color:"",text:String(val)}));
+  c.appendChild(ce("div",{cls:"metric-lbl",text:lbl}));
+  return c;
+}
+function mkItemRow(icon,title,meta,isRed){
+  var row=ce("div",{cls:"item-row"});
+  row.appendChild(ce("div",{cls:"item-icon"+(isRed?" red":""),text:icon}));
+  var main=ce("div",{cls:"item-main"}); main.appendChild(ce("div",{cls:"item-title",text:title}));
+  if(meta)main.appendChild(ce("div",{cls:"item-meta",text:meta}));
+  row.appendChild(main); return row;
+}
+function fmtTime(t,t2){
+  var s=t?t.slice(0,5):""; if(t2)s+="\u2013"+t2.slice(0,5); return s?s+" Uhr":"";
+}
+
+
+
+// ── HILFE ──
+function buildHilfe(){
+  var page=ce("div",{cls:"page"});
+  var isAdmin=S.user.role==="admin";
+
+  // Tabs: User / Admin (admin only sees admin tab if admin)
+  var tabId=S.hilfeTab||"user";
+  var tabs=ce("div",{cls:"tabs"});
+  var utb=ce("button",{cls:"tab"+(tabId==="user"?" active":""),text:"Benutzeranleitung"});
+  utb.addEventListener("click",function(){S.hilfeTab="user";showPage("hilfe");});tabs.appendChild(utb);
+  if(isAdmin){
+    var atb=ce("button",{cls:"tab"+(tabId==="admin"?" active":""),text:"Administrationsanleitung"});
+    atb.addEventListener("click",function(){S.hilfeTab="admin";showPage("hilfe");});tabs.appendChild(atb);
+  }
+  page.appendChild(tabs);
+
+  var content=ce("div",{cls:"card",style:"font-size:14px;line-height:1.8;max-width:680px"});
+
+  function h2(t){var e=ce("h2",{style:"font-family:var(--serif);font-size:1.4rem;color:var(--red);margin:1.75rem 0 .6rem;padding-bottom:.3rem;border-bottom:2px solid var(--red-lt)",text:t});content.appendChild(e);}
+  function h3(t){content.appendChild(ce("div",{style:"font-family:var(--serif);font-size:1.1rem;font-weight:600;margin:1.2rem 0 .3rem",text:t}));}
+  function p(t){content.appendChild(ce("p",{style:"margin-bottom:.6rem;color:#2a1a0a",text:t}));}
+  function ph(t){var d=ce("p",{style:"margin-bottom:.6rem;color:#2a1a0a"});d.innerHTML=t;content.appendChild(d);}
+  function ul(items){var l=ce("ul",{style:"margin:.4rem 0 .7rem 1.3rem"});items.forEach(function(i){var li=ce("li",{style:"margin-bottom:.25rem"});li.innerHTML=i;l.appendChild(li);});content.appendChild(l);}
+  function tip(t){var d=ce("div",{style:"background:var(--red-lt);border-left:3px solid var(--red);padding:.65rem .9rem;border-radius:0 6px 6px 0;margin:.8rem 0;font-size:13px"});d.innerHTML=t;content.appendChild(d);}
+  function warn(t){var d=ce("div",{style:"background:#FDF3DC;border-left:3px solid #F0C060;padding:.65rem .9rem;border-radius:0 6px 6px 0;margin:.8rem 0;font-size:13px"});d.innerHTML=t;content.appendChild(d);}
+  function tbl(headers,rows){
+    var t=ce("table",{style:"width:100%;border-collapse:collapse;margin:.8rem 0;font-size:13px"});
+    var tr0=ce("tr");headers.forEach(function(h){tr0.appendChild(ce("th",{style:"text-align:left;padding:6px 10px;background:var(--cream);border-bottom:2px solid var(--border);font-weight:600;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.05em",text:h}));});t.appendChild(tr0);
+    rows.forEach(function(r){var tr=ce("tr");r.forEach(function(c,i){var td=ce("td",{style:"padding:7px 10px;border-bottom:1px solid var(--border)"+(i===0?";font-weight:500":"")});td.innerHTML=c;tr.appendChild(td);});t.appendChild(tr);});
+    content.appendChild(t);
+  }
+  function code(t){return "<code style=\"background:rgba(0,0,0,.07);padding:1px 5px;border-radius:3px;font-family:monospace;font-size:12px\">"+t+"</code>";}
+
+  if(tabId==="user"){
+    // ── USER MANUAL ──
+    content.appendChild(ce("p",{style:"color:var(--muted);margin-bottom:1.25rem",text:"Willkommen im Constaphonix Mitgliederportal. Diese Anleitung erklärt alle Funktionen für Mitglieder."}));
+
+    h2("1. Anmelden");
+    ul(["Öffne <strong>constaphonix.ch</strong> im Browser — du siehst das Wappen.","Klicke auf das Wappen um zur Anmeldemaske zu gelangen.","Gib E-Mail und Passwort ein und klicke «Anmelden»."]);
+    tip("<strong>Erstes Login:</strong> Dein Startpasswort lautet <code style='background:rgba(139,26,26,.1);padding:1px 4px;border-radius:3px'>Constaphonix_2026!</code> — bitte sofort unter <strong>Profil → Passwort ändern</strong> ein persönliches Passwort setzen.");
+
+    h2("2. Übersicht (Dashboard)");
+    p("Das Dashboard zeigt auf einen Blick:");
+    ul(["<strong>Kommende Proben</strong> — Anzahl ausstehender Proben","<strong>Offene Rückmeldungen</strong> — Proben ohne Antwort (klickbar)","<strong>Proben zugesagt</strong> — deine Zusagen über alle Proben","<strong>Nächste Probe</strong> — Datum, Zeit und Ort","Neueste Aufnahmen und Liedtexte"]);
+
+    h2("3. Proben");
+    h3("Rückmeldung geben");
+    ul(["<strong>✓ Zusage</strong> — du kommst","<strong>~ Vielleicht</strong> — du bist unsicher","<strong>✗ Absage</strong> — du kannst nicht kommen","Mit «Ändern» kannst du deine Antwort jederzeit anpassen."]);
+    h3("Stimmen-Verteilung");
+    p("Bei jeder Probe siehst du wie viele Mitglieder pro Stimmlage zugesagt oder «Vielleicht» angegeben haben.");
+    h3("Tab «Stimmen»");
+    p("Übersicht aller aktiven Mitglieder nach Stimmlage.");
+    h3("Tab «Abonnieren»");
+    p("Probenkalender in der Kalender-App abonnieren — «Alle Proben» oder nur «Meine Proben» (Zusagen & Vielleicht).");
+
+    h2("4. Aufnahmen");
+    ul(["Play-Button startet die Wiedergabe.","Nochmals klicken pausiert — und setzt an der gleichen Stelle fort.","<strong>Fortschrittsbalken anklicken</strong> springt zu einer bestimmten Stelle.","Filter nach Version und Stimmlage möglich.","Download-Button falls vom Admin freigegeben."]);
+
+    h2("5. Liedtexte");
+    ul(["Eintrag in der Liste anklicken um den Text anzuzeigen.","Texte unterstützen Fettdruck und Kursivschrift.","«×» schliesst den angezeigten Text."]);
+
+    h2("6. Profil");
+    ul(["Name und Stimmlage bearbeiten.","Passwort ändern — sicheres persönliches Passwort wählen.","Eigene Zusagen-Statistik einsehen."]);
+
+    h2("7. Abmelden");
+    p("Klicke oben rechts auf den Avatar-Button (deine Initiale) um dich abzumelden. Auf dem Handy über das ☰ Menü.");
+
+  } else {
+    // ── ADMIN MANUAL ──
+    content.appendChild(ce("p",{style:"color:var(--muted);margin-bottom:1.25rem",text:"Diese Anleitung beschreibt alle Funktionen die nur Administratoren zur Verfügung stehen."}));
+    tip("<strong>Admin-Bereich:</strong> Der rote «Admin»-Eintrag in der Navigation öffnet die Verwaltung.");
+
+    h2("1. Proben verwalten");
+    h3("Neue Probe erstellen");
+    ul(["«+ Neue Probe» → Titel und Datum ausfüllen (Pflicht).","Zeit von – bis angeben.","Ort: Standard ist Haus zum Rüden — 🏠-Button setzt zurück.","«Erstellen» speichert die Probe."]);
+    h3("CSV Import");
+    ph("Format: "+code("Titel,Datum (JJJJ-MM-TT),Zeit von,Zeit bis,Ort")+"<br>Beispiel: "+code("Probe,2026-09-15,19:30,21:00,Haus zum Rüden")+"<br>Ort optional — fehlt er, wird Standardort verwendet. Doppelter Titel+Datum wird überschrieben.");
+    h3("Bearbeiten / Löschen");
+    p("«Bearbeiten» (✏) öffnet alle Felder. «Löschen» entfernt die Probe inkl. aller Rückmeldungen.");
+
+    h2("2. Aufnahmen verwalten");
+    ul(["«Aufnahme hochladen» → Titel, Stimmlage, Version, Audiodatei.","Dateien werden direkt zu Backblaze B2 hochgeladen — kein Grössenlimit.","«Bearbeiten» für Metadaten, «Löschen» entfernt auch die Datei aus Backblaze."]);
+
+    h2("3. Liedtexte verwalten");
+    p("Texte im Markdown-Format:");
+    tbl(["Eingabe","Ergebnis"],[["<code>**fett**</code>","<strong>fett</strong>"],["<code>*kursiv*</code>","<em>kursiv</em>"],["<code># Titel</code>","Überschrift"],["Leerzeile","Neuer Abschnitt"]]);
+    p("«Bearbeiten» und «Löschen» erscheinen im Detailbereich wenn du als Admin eingeloggt bist.");
+
+    h2("4. Mitglieder verwalten");
+    h3("Einzeln hinzufügen");
+    p("Admin → Mitglieder → «+ Hinzufügen» → Name, E-Mail, Stimmlage, Rolle, Passwort.");
+    h3("CSV Import");
+    ph("Format: "+code("Name,E-Mail,Stimmlage")+"<br>Standardpasswort: "+code("Constaphonix_2026!")+" für alle. Doppelte E-Mail wird überschrieben. Stimmlage optional.");
+    h3("Bearbeiten");
+    p("Name, E-Mail, Stimmlage, Rolle bearbeiten. Passwort-Feld leer lassen = keine Änderung.");
+    h3("Deaktivieren vs. Löschen");
+    tbl(["Aktion","Wirkung"],[["Deaktivieren","Kein Login möglich, Daten bleiben erhalten"],["<span style='color:var(--d-txt)'>Löschen</span>","Mitglied + alle Rückmeldungen unwiderruflich gelöscht"]]);
+    warn("<strong>Achtung:</strong> Löschen kann nicht rückgängig gemacht werden. Im Zweifelsfall «Deaktivieren» bevorzugen.");
+
+    h2("5. Einstellungen");
+    ul(["<strong>Stimmlagen:</strong> definiert welche Stimmen für Mitglieder-Zuweisung und Aufnahmen-Dropdown verfügbar sind.","<strong>Versionen:</strong> definiert Versions-Typen für Aufnahmen (z.B. Konzert, Probeaufnahme).","Pro Eintrag: Toggle «Mitglieder» und «Aufnahmen» steuert wo er erscheint.","«+ Hinzufügen» für neue Einträge, «Löschen» um Einträge zu entfernen."]);
+
+    h2("6. Rechte-Übersicht");
+    tbl(["Funktion","Mitglied","Admin"],[["Dashboard, Proben, Aufnahmen, Liedtexte","✓","✓"],["Rückmeldungen geben","✓","✓"],["Kalender abonnieren","✓","✓"],["Stimmen-Verteilung sehen","✓","✓"],["Proben / Aufnahmen / Liedtexte verwalten","–","✓"],["Mitglieder verwalten","–","✓"],["CSV Import","–","✓"],["Einstellungen","–","✓"]]);
+  }
+
+  page.appendChild(content);
+  return page;
+}
+// ── HAMBURGER (MOBILE) ──
+function initHamburger(){
+  var btn=ge("hamburger-btn"),ov=ge("mob-overlay");
+  if(!btn||!ov)return;
+  btn.addEventListener("click",function(e){
+    e.stopPropagation();
+    var isOpen=btn.classList.toggle("open");
+    ov.classList.toggle("open",isOpen);
+    if(isOpen)renderMobMenu();
+  });
+  ov.addEventListener("click",function(e){if(e.target===ov)closeMobMenu();});
+}
+function closeMobMenu(){
+  var btn=ge("hamburger-btn"),ov=ge("mob-overlay");
+  if(btn)btn.classList.remove("open");
+  if(ov)ov.classList.remove("open");
+}
+function renderMobMenu(){
+  var panel=ge("mob-panel");panel.innerHTML="";
+  NAV.filter(function(n){return !n.adminOnly||S.user.role==="admin";}).forEach(function(n){
+    var mobStyle=n.adminOnly?"color:var(--red);font-weight:500":"";
+    var b=ce("button",{cls:"mob-btn"+(S.page===n.id?" active":""),text:n.label,style:mobStyle});
+    b.addEventListener("click",(function(id){return function(){closeMobMenu();showPage(id);};})(n.id));
+    panel.appendChild(b);
+  });
+  var sep=ce("div",{style:"height:8px;background:var(--cream)"});panel.appendChild(sep);
+  var lb=ce("button",{cls:"mob-btn mob-logout",text:"Abmelden"});
+  lb.addEventListener("click",function(){closeMobMenu();doLogout();});
+  panel.appendChild(lb);
+}
+// ── PROBEN ──
+function buildProben(){
+  var tab=S.probenTab;
+  var today=new Date().toISOString().split("T")[0];
+  var list=S.rehearsals.filter(function(r){return tab==="upcoming"?r.date>=today:r.date<today;})
+    .sort(function(a,b){return(tab==="upcoming"?1:-1)*a.date.localeCompare(b.date);});
+  var page=ce("div",{cls:"page"});
+  var hd=ce("div",{cls:"page-hd"});
+  var hdl=ce("div"); hdl.appendChild(ce("div",{cls:"page-title",text:"Proben"})); hdl.appendChild(ce("div",{cls:"page-sub",text:"Zu- und Absagen verwalten"})); hd.appendChild(hdl);
+  if(S.user.role==="admin"){
+    var pbtns=ce("div",{style:"display:flex;gap:6px"});
+    var nb=ce("button",{cls:"btn btn-red",text:"+ Neue Probe"});nb.addEventListener("click",function(){openProbeModal(null);});pbtns.appendChild(nb);
+    var pcsvb=ce("button",{cls:"btn btn-sm",text:"CSV Import"});pcsvb.addEventListener("click",openProbeCsvImport);pbtns.appendChild(pcsvb);
+    hd.appendChild(pbtns);
+  }
+  page.appendChild(hd);
+  var tabs=ce("div",{cls:"tabs"});
+  [{id:"upcoming",label:"Kommende"},{id:"past",label:"Vergangene"},{id:"ical",label:"Abonnieren"},{id:"stimmen",label:"Stimmen"}].forEach(function(t){
+    var tb=ce("button",{cls:"tab"+(tab===t.id?" active":""),text:t.label});
+    tb.addEventListener("click",(function(tt){return function(){S.probenTab=tt;showPage("proben");};})(t.id)); tabs.appendChild(tb);
+  }); page.appendChild(tabs);
+  if(list.length===0&&tab!=="ical"&&tab!=="stimmen")page.appendChild(ce("div",{cls:"alert alert-info",text:"Keine Proben vorhanden."}));
+  list.forEach(function(r){
+    var card=ce("div",{cls:"card"});
+    var top=ce("div",{style:"display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;flex-wrap:wrap"});
+    var info=ce("div");
+    info.appendChild(ce("div",{style:"font-weight:600;font-size:16px;font-family:var(--serif);margin-bottom:4px",text:r.title}));
+    var ts=fmtTime(r.time,r.time_to);
+    info.appendChild(ce("div",{cls:"reh-meta",text:"\uD83D\uDCC5 "+fmt(r.date)+(ts?" \u00b7 "+ts:"")}));
+    if(r.location)info.appendChild(ce("div",{cls:"reh-meta",text:"\uD83D\uDCCD "+r.location}));
+    top.appendChild(info);
+    if(S.user.role==="admin"){
+      var ac=ce("div",{style:"display:flex;flex-direction:column;gap:6px;align-items:flex-end"});
+      var counts=ce("div",{style:"display:flex;gap:4px"});
+      counts.appendChild(ce("span",{cls:"pill pill-yes",text:"\u2713 "+r.count_yes}));
+      counts.appendChild(ce("span",{cls:"pill pill-maybe",text:r.count_maybe+" "}));
+      counts.appendChild(ce("span",{cls:"pill pill-no",text:"\u2717 "+r.count_no}));
+      ac.appendChild(counts);
+
+      var btns=ce("div",{style:"display:flex;gap:4px"});
+      var eb=ce("button",{cls:"btn btn-sm",text:"Bearbeiten"});eb.addEventListener("click",(function(rr){return function(){openProbeModal(rr);};})(r));btns.appendChild(eb);
+      var db=ce("button",{cls:"btn btn-sm btn-danger",text:"L\u00f6schen"});db.addEventListener("click",(function(id){return function(){delProbe(id);};})(r.id));btns.appendChild(db);
+      ac.appendChild(btns);top.appendChild(ac);
+    }
+    card.appendChild(top);
+    // Voice counts — visible for all users
+    var allVc=r.voice_counts||{};
+    var yesVc=r.voice_counts_yes||allVc;
+    var maybeVc=r.voice_counts_maybe||{};
+    var hasVc=Object.keys(yesVc).some(function(k){return yesVc[k]>0;})||Object.keys(maybeVc).some(function(k){return maybeVc[k]>0;});
+    if(hasVc){
+      var vcWrap=ce("div",{style:"margin-top:8px;display:flex;flex-wrap:wrap;gap:12px"});
+      // Yes counts
+      var yesVoices=voiceTypes().filter(function(vt){return (yesVc[vt]||0)>0;});
+      if(yesVoices.length>0){
+        var ydiv=ce("div",{style:"display:flex;align-items:center;gap:4px;flex-wrap:wrap"});
+        ydiv.appendChild(ce("span",{style:"font-size:11px;color:var(--s-txt);font-weight:500",text:"Zusagen:"}));
+        yesVoices.forEach(function(vt){
+        var vb=ce("span",{cls:"vc-badge",style:"background:var(--s-bg);color:var(--s-txt);border-color:var(--s-brd)"});
+        vb.appendChild(ce("span",{style:"font-weight:600",text:vt}));
+        vb.appendChild(ce("span",{text:" "+yesVc[vt]}));
+        ydiv.appendChild(vb);
+        });
+        vcWrap.appendChild(ydiv);
+      }
+      // Maybe counts
+      var maybeVoices=voiceTypes().filter(function(vt){return (maybeVc[vt]||0)>0;});
+      if(maybeVoices.length>0){
+        var mdiv=ce("div",{style:"display:flex;align-items:center;gap:4px;flex-wrap:wrap"});
+        mdiv.appendChild(ce("span",{style:"font-size:11px;color:var(--w-txt);font-weight:500",text:"Vielleicht:"}));
+        maybeVoices.forEach(function(vt){
+        var vb=ce("span",{cls:"vc-badge",style:"background:var(--w-bg);color:var(--w-txt);border-color:var(--w-brd)"});
+        vb.appendChild(ce("span",{style:"font-weight:600",text:vt}));
+        vb.appendChild(ce("span",{text:" "+maybeVc[vt]}));
+        mdiv.appendChild(vb);
+        });
+        vcWrap.appendChild(mdiv);
+      }
+      card.appendChild(vcWrap);
+    }
+    if(tab==="upcoming"){
+      var rg=ce("div",{cls:"rsvp-group"});rg.appendChild(ce("span",{style:"font-size:12px;color:var(--muted)",text:"Meine R\u00fcckmeldung:"}));
+      if(r.my_rsvp){
+        rg.appendChild(ce("span",{cls:"pill pill-"+r.my_rsvp,text:{yes:"\u2713 Zugesagt",maybe:"Vielleicht",no:"\u2717 Abgesagt"}[r.my_rsvp]||r.my_rsvp}));
+        var chb=ce("button",{cls:"btn btn-sm",text:"\u00c4ndern"});chb.addEventListener("click",(function(rid){return function(){doSetRsvp(rid,"");};})(r.id));rg.appendChild(chb);
+      } else {
+        [{cls:"btn-yes",text:"\u2713 Zusage",val:"yes"},{cls:"btn-maybe",text:"Vielleicht",val:"maybe"},{cls:"btn-no",text:"\u2717 Absage",val:"no"}].forEach(function(a){
+          var ab=ce("button",{cls:"btn btn-sm "+a.cls,text:a.text});ab.addEventListener("click",(function(rid,val){return function(){doSetRsvp(rid,val);};})(r.id,a.val));rg.appendChild(ab);
+        });
+      }
+      card.appendChild(rg);
+    }
+    if(r.rsvp_map&&Object.keys(r.rsvp_map).length>0){
+      var det=ce("details",{style:"margin-top:10px"});det.appendChild(ce("summary",{style:"font-size:12px;color:var(--muted);cursor:pointer",text:"Teilnehmerliste anzeigen"}));
+      var tbl=ce("table",{cls:"data-table",style:"margin-top:8px"});
+      var thead=ce("thead"),tr0=ce("tr");["Name","Stimme","Antwort"].forEach(function(h){tr0.appendChild(ce("th",{text:h}));});thead.appendChild(tr0);tbl.appendChild(thead);
+      var tbody=ce("tbody");
+      S.users.filter(function(u){return u.active;}).forEach(function(u){
+        var tr=ce("tr");tr.appendChild(ce("td",{},[ce("b",{text:u.name})]));tr.appendChild(ce("td",{},[vbadge(u.voice)]));
+        var ans=r.rsvp_map[u.id];tr.appendChild(ce("td",{},[ans?ce("span",{cls:"pill pill-"+ans,text:{yes:"\u2713 Zugesagt",maybe:"Vielleicht",no:"\u2717 Abgesagt"}[ans]||ans}):ce("span",{style:"color:var(--muted);font-size:12px",text:"Keine Antwort"})]));
+        tbody.appendChild(tr);
+      });
+      tbl.appendChild(tbody);det.appendChild(tbl);card.appendChild(det);
+    }
+    page.appendChild(card);
+  });
+  if(tab==="ical"){
+    var tok=S.user.ical_token||"";
+    var allUrl=window.location.origin+"/api/ical.php?token=all";
+    var persUrl=window.location.origin+"/api/ical.php?token="+tok+"&personal=1";
+    var ic=ce("div",{cls:"card"});
+    ic.appendChild(ce("p",{style:"font-size:14px;color:var(--muted);line-height:1.6;margin-bottom:1.25rem",text:"Abonniere den Probenkalender direkt in deiner Kalender-App."}));
+    function mkIB(lbl,url){
+      var box=ce("div",{style:"margin-bottom:1rem"});
+      box.appendChild(ce("div",{style:"font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:5px",text:lbl}));
+      var row=ce("div",{cls:"ical-box"});
+      row.appendChild(ce("span",{cls:"ical-url",text:url}));
+      var cp=ce("button",{cls:"btn btn-sm",text:"Kopieren"});
+      cp.addEventListener("click",(function(u){return function(){if(navigator.clipboard)navigator.clipboard.writeText(u);toast("Link kopiert");};})(url));
+      row.appendChild(cp);box.appendChild(row);return box;
+    }
+    ic.appendChild(mkIB("Alle Proben",allUrl));
+    ic.appendChild(mkIB("Meine Proben (Zusagen & Vielleicht)",persUrl));
+    ic.appendChild(ce("p",{style:"font-size:12px;color:var(--muted);margin-top:.75rem;line-height:1.8",html:"<b>Google Calendar:</b> Einstellungen &rarr; Weitere Kalender &rarr; Per URL &nbsp;&nbsp;<b>Apple:</b> Ablage &rarr; Neues Kalenderabonnement &nbsp;&nbsp;<b>Outlook:</b> Kalender hinzuf&uuml;gen &rarr; Aus dem Internet"}));
+    page.appendChild(ic);
+  }
+  if(tab==="stimmen"){
+    var vt2=voiceTypes().filter(function(v){return v!=="Zusammen";});
+    var activeUsers=S.users.filter(function(u){return u.active;});
+    var sc=ce("div",{cls:"card"});
+    vt2.forEach(function(vt){
+      var ms=activeUsers.filter(function(u){return u.voice===vt;});
+      var div=ce("div",{style:"margin-bottom:1.25rem"});
+      var row=ce("div",{style:"display:flex;align-items:center;gap:10px;margin-bottom:8px"});
+      row.appendChild(ce("span",{cls:"voice v-custom",style:"background:var(--red-lt);color:var(--red);font-weight:600",text:vt}));
+      row.appendChild(ce("span",{style:"font-size:13px;color:var(--muted)",text:ms.length+" Mitglieder"}));
+      div.appendChild(row);
+      if(ms.length===0){div.appendChild(ce("span",{style:"font-size:13px;color:var(--muted)",text:"–"}));}
+      else{ms.forEach(function(u){div.appendChild(ce("span",{style:"display:inline-block;margin:0 4px 4px 0;font-size:13px;padding:4px 12px;background:var(--parch);border-radius:20px;border:1px solid var(--border)",text:u.name}));});}
+      sc.appendChild(div);
+    });
+    page.appendChild(sc);
+  }
+  page.appendChild(ce("div",{id:"probe-modal"}));return page;
+}
+function doSetRsvp(rid,status){
+  apiPost("/rehearsals.php",{rsvp:status,rehearsal_id:rid}).then(function(){
+    // Reload fresh data from server so participant list updates
+    return apiGet("/rehearsals.php").then(function(data){
+      S.rehearsals=data.rehearsals||data;
+      S.attendance=data.attendance||S.attendance;
+    });
+  }).then(function(){
+    toast({yes:"Zusage gespeichert",maybe:"R\u00fcckmeldung gespeichert",no:"Absage gespeichert","":"Antwort zur\u00fcckgezogen"}[status]||"OK");
+    showPage("proben");
+  }).catch(function(e){toast("Fehler: "+e.message);});
+}
+function delProbe(id){if(!confirm("Probe l\u00f6schen?"))return;apiDel("/rehearsals.php?id="+id).then(function(){S.rehearsals=S.rehearsals.filter(function(r){return r.id!==id;});toast("Gel\u00f6scht");showPage("proben");}).catch(function(e){toast("Fehler: "+e.message);});}
+function exportCSV(r){
+  var rows=["Name,Stimme,Antwort"];
+  S.users.filter(function(u){return u.active;}).forEach(function(u){var ans=r.rsvp_map[u.id];rows.push([u.name,u.voice,{yes:"Zusage",maybe:"Vielleicht",no:"Absage"}[ans]||"Keine Antwort"].join(","));});
+  var b=new Blob([rows.join("\n")],{type:"text/csv"});var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=r.title.replace(/\s+/g,"_")+".csv";a.click();toast("CSV exportiert");
+}
+
+function openProbeCsvImport(){
+  var overlay=ce("div",{cls:"modal-overlay"});overlay.addEventListener("click",function(e){if(e.target===overlay)closeModal();});
+  var modal=ce("div",{cls:"modal",style:"max-width:620px"});
+  var mhd=ce("div",{cls:"modal-hd"});mhd.appendChild(ce("div",{cls:"modal-title",text:"Proben CSV Import"}));
+  var mc=ce("button",{cls:"modal-close",text:"×"});mc.addEventListener("click",closeModal);mhd.appendChild(mc);modal.appendChild(mhd);
+
+  var hint=ce("div",{cls:"alert alert-info",style:"font-size:12px;margin-bottom:1rem;line-height:1.8"});
+  hint.innerHTML="<strong>CSV-Format:</strong> Titel, Datum (JJJJ-MM-TT), Zeit von, Zeit bis, Ort (optional)<br><code style=\"display:block;margin:.3rem 0;padding:.3rem .5rem;background:rgba(0,0,0,.06);border-radius:4px\">Probe 1,2026-09-15,19:30,21:00,Haus zum Rüden</code>Doppelter Titel+Datum: wird überschrieben.";
+  modal.appendChild(hint);
+
+  var uf=ce("div",{cls:"form-field",style:"margin-bottom:1rem"});uf.appendChild(ce("label",{text:"CSV-Datei auswählen"}));
+  var ua=ce("div",{cls:"upload-area",id:"pcsv-ua"});
+  var fi=ce("input",{id:"pcsv-file",type:"file",accept:".csv,text/csv"});
+  var ul=ce("div",{cls:"upload-lbl",text:"CSV-Datei auswählen"});
+  var un=ce("div",{cls:"upload-name",id:"pcsv-fn",style:"display:none"});
+  fi.addEventListener("change",function(){if(fi.files[0]){un.textContent=fi.files[0].name;un.style.display="block";parseProbeCsvPreview(fi.files[0]);}});
+  ua.addEventListener("click",function(){fi.click();});
+  ua.appendChild(fi);ua.appendChild(ul);ua.appendChild(un);uf.appendChild(ua);modal.appendChild(uf);
+
+  var preview=ce("div",{id:"pcsv-preview",style:"display:none"});modal.appendChild(preview);
+
+  var mf=ce("div",{cls:"modal-footer"});
+  var ab=ce("button",{cls:"btn",text:"Abbrechen"});ab.addEventListener("click",closeModal);mf.appendChild(ab);
+  var sb=ce("button",{cls:"btn btn-red",id:"pcsv-import-btn",text:"Importieren",style:"display:none"});
+  sb.addEventListener("click",function(){executeProbeCsvImport(sb);});mf.appendChild(sb);
+  modal.appendChild(mf);overlay.appendChild(modal);
+  ge("modal-container").innerHTML="";ge("modal-container").appendChild(overlay);
+}
+
+function parseProbeCsvPreview(file){
+  var reader=new FileReader();
+  reader.onload=function(e){
+    var lines=e.target.result.split(/\r?\n/).filter(function(l){return l.trim();});
+    var start=0;
+    if(lines[0]&&(lines[0].toLowerCase().indexOf("titel")>-1||lines[0].toLowerCase().indexOf("datum")>-1)) start=1;
+    var rows=[];
+    for(var i=start;i<lines.length;i++){
+      var parts=lines[i].split(",");
+      if(parts.length<2) continue;
+      var title=(parts[0]||"").trim();
+      var date=(parts[1]||"").trim();
+      var timeFrom=(parts[2]||"19:30").trim();
+      var timeTo=(parts[3]||"").trim();
+      var loc=(parts[4]||"").trim()||"Haus zum Rüden, Limmatquai 42, 8001 Zürich";
+      if(title&&date.match(/\d{4}-\d{2}-\d{2}/)) rows.push({title:title,date:date,time:timeFrom,time_to:timeTo||null,location:loc});
+    }
+    window._probeCsvRows=rows;
+    var preview=ge("pcsv-preview");
+    if(rows.length===0){preview.innerHTML='<div class="alert alert-danger">Keine gültigen Einträge gefunden. Datum-Format: JJJJ-MM-TT</div>';preview.style.display="block";return;}
+    var existing=S.rehearsals.map(function(r){return r.title.toLowerCase()+"|"+r.date;});
+    var tbl=ce("table",{cls:"data-table",style:"margin-bottom:.75rem"});
+    var th=ce("thead"),tr0=ce("tr");
+    ["Titel","Datum","Zeit","Ort","Status"].forEach(function(h){tr0.appendChild(ce("th",{text:h}));});
+    th.appendChild(tr0);tbl.appendChild(th);
+    var tb=ce("tbody");
+    rows.forEach(function(r){
+      var isNew=existing.indexOf(r.title.toLowerCase()+"|"+r.date)===-1;
+      var tr=ce("tr");
+      tr.appendChild(ce("td",{text:r.title}));
+      tr.appendChild(ce("td",{text:r.date}));
+      tr.appendChild(ce("td",{text:r.time+(r.time_to?" – "+r.time_to:"")}));
+      tr.appendChild(ce("td",{text:r.location,style:"font-size:11px;color:var(--muted)"}));
+      tr.appendChild(ce("td",{},[ce("span",{cls:"pill "+(isNew?"pill-yes":"pill-maybe"),text:isNew?"Neu":"Überschreiben"})]));
+      tb.appendChild(tr);
+    });
+    tbl.appendChild(tb);
+    preview.innerHTML="";
+    preview.appendChild(ce("div",{style:"font-size:13px;font-weight:500;margin-bottom:.5rem",text:rows.length+" Proben gefunden"}));
+    preview.appendChild(tbl);
+    preview.style.display="block";
+    ge("pcsv-import-btn").style.display="inline-flex";
+  };
+  reader.readAsText(file);
+}
+
+function executeProbeCsvImport(btn){
+  var rows=window._probeCsvRows;
+  if(!rows||rows.length===0){toast("Keine Daten");return;}
+  btn.disabled=true;btn.textContent="Importiere…";
+  var promises=rows.map(function(r){
+    // Check if exists (same title + date)
+    var existing=S.rehearsals.filter(function(x){return x.title.toLowerCase()===r.title.toLowerCase()&&x.date===r.date;});
+    if(existing.length>0){
+      return apiPut("/rehearsals.php",Object.assign({id:existing[0].id},r));
+    }
+    return apiPost("/rehearsals.php",r);
+  });
+  Promise.all(promises).then(function(){
+    return apiGet("/rehearsals.php");
+  }).then(function(data){
+    S.rehearsals=data.rehearsals||data;
+    toast(rows.length+" Proben importiert ✓");
+    closeModal();showPage("proben");
+  }).catch(function(e){
+    toast("Fehler: "+e.message);
+    btn.disabled=false;btn.textContent="Importieren";
+  });
+}
+function openProbeModal(r){
+  var overlay=ce("div",{cls:"modal-overlay"});overlay.addEventListener("click",function(e){if(e.target===overlay)closeModal();});
+  var modal=ce("div",{cls:"modal"});
+  var mhd=ce("div",{cls:"modal-hd"});mhd.appendChild(ce("div",{cls:"modal-title",text:r?"Probe bearbeiten":"Neue Probe"}));
+  var mc=ce("button",{cls:"modal-close",text:"\u00d7"});mc.addEventListener("click",closeModal);mhd.appendChild(mc);modal.appendChild(mhd);
+  var g1=ce("div",{cls:"form-grid single"});g1.appendChild(mkField("pf-title","Titel *","input",null,r?r.title:""));modal.appendChild(g1);
+  var g2=ce("div",{cls:"form-grid"});g2.appendChild(mkField("pf-date","Datum *","input","date",r?r.date:""));
+  var tg=ce("div",{cls:"form-field"});tg.appendChild(ce("label",{text:"Zeit (von \u2013 bis)"}));
+  var tr2=ce("div",{style:"display:flex;gap:8px;align-items:center"});
+  var ti1=ce("input",{id:"pf-time",type:"time"});ti1.value=r&&r.time?r.time.slice(0,5):"18:30";tr2.appendChild(ti1);
+  tr2.appendChild(ce("span",{style:"color:var(--muted);font-size:13px",text:"\u2013"}));
+  var ti2=ce("input",{id:"pf-time-to",type:"time"});ti2.value=r&&r.time_to?r.time_to.slice(0,5):"19:30";tr2.appendChild(ti2);
+  tg.appendChild(tr2);g2.appendChild(tg);modal.appendChild(g2);
+  var g3=ce("div",{cls:"form-grid single"});
+  var lg=ce("div",{cls:"form-field"});lg.appendChild(ce("label",{text:"Ort"}));
+  var lr=ce("div",{style:"display:flex;gap:8px"});
+  var li=ce("input",{id:"pf-location"});li.value=r?r.location:DEFAULT_LOC;lr.appendChild(li);
+  var resetb=ce("button",{cls:"btn btn-sm",text:"\uD83C\uDFE0",title:"Haus zum R\u00fcden"});resetb.addEventListener("click",function(){ge("pf-location").value=DEFAULT_LOC;});lr.appendChild(resetb);
+  lg.appendChild(lr);lg.appendChild(ce("div",{cls:"form-hint",text:"Standard: "+DEFAULT_LOC}));g3.appendChild(lg);modal.appendChild(g3);
+  var mf=ce("div",{cls:"modal-footer"});
+  var ab=ce("button",{cls:"btn",text:"Abbrechen"});ab.addEventListener("click",closeModal);mf.appendChild(ab);
+  var sb=ce("button",{cls:"btn btn-red",text:r?"Speichern":"Erstellen"});sb.addEventListener("click",function(){saveProbe(r?r.id:null,sb);});mf.appendChild(sb);
+  modal.appendChild(mf);overlay.appendChild(modal);ge("modal-container").innerHTML="";ge("modal-container").appendChild(overlay);
+}
+function saveProbe(editId,btn){
+  var d={title:ge("pf-title").value,date:ge("pf-date").value,time:ge("pf-time").value,time_to:ge("pf-time-to").value||null,location:ge("pf-location").value||DEFAULT_LOC};
+  if(!d.title||!d.date){toast("Titel und Datum erforderlich");return;}
+  btn.disabled=true;btn.textContent="Speichern\u2026";
+  var p=editId?apiPut("/rehearsals.php",Object.assign({id:editId},d)).then(function(){S.rehearsals=S.rehearsals.map(function(r){return r.id===editId?Object.assign({},r,d):r;});toast("Probe aktualisiert \u2713");}):apiPost("/rehearsals.php",d).then(function(res){S.rehearsals.push(Object.assign({id:res.id,my_rsvp:null,count_yes:0,count_maybe:0,count_no:0,rsvp_map:{},voice_counts:{}},d));toast("Probe erstellt \u2713");});
+  p.then(function(){closeModal();showPage("proben");}).catch(function(e){toast("Fehler: "+e.message);btn.disabled=false;btn.textContent="Speichern";});
+}
+function closeModal(){ge("modal-container").innerHTML="";}
+function mkField(id,lbl,type,inputType,val){
+  var f=ce("div",{cls:"form-field"});f.appendChild(ce("label",{text:lbl}));
+  var inp=ce(type==="textarea"?"textarea":"input",{id:id});if(inputType)inp.type=inputType;if(val)inp.value=val;f.appendChild(inp);return f;
+}
+
+// ── SONGS ──
+function buildSongs(){
+  var filterV=S.songFilterV||"alle";
+  var filterS=S.songFilterS||"alle";
+  var lieder=[];S.songs.forEach(function(s){if(s.lied&&lieder.indexOf(s.lied)===-1)lieder.push(s.lied);});
+  var stimmlagen=[];S.songs.forEach(function(s){if(s.stimmlage&&stimmlagen.indexOf(s.stimmlage)===-1)stimmlagen.push(s.stimmlage);});
+  var filterL=S.songFilterL||"alle";
+  var titles=[];S.songs.forEach(function(s){if(s.title&&titles.indexOf(s.title)===-1)titles.push(s.title);});
+  var filtered=S.songs.filter(function(s){
+    return (filterV==="alle"||s.lied===filterV)&&(filterS==="alle"||s.stimmlage===filterS)&&(filterL==="alle"||s.title===filterL);
+  });
+  var page=ce("div",{cls:"page"});
+  var hd=ce("div",{cls:"page-hd"});var hdl=ce("div");hdl.appendChild(ce("div",{cls:"page-title",text:"Aufnahmen"}));hdl.appendChild(ce("div",{cls:"page-sub",text:S.songs.length+" Aufnahmen"}));hd.appendChild(hdl);
+  if(S.user.role==="admin"){var ub=ce("button",{cls:"btn btn-red",text:"Aufnahme hochladen"});ub.addEventListener("click",openSongModal);hd.appendChild(ub);}
+  page.appendChild(hd);
+  if(lieder.length>0){
+    var cr=ce("div",{cls:"chip-row"});
+    ["alle"].concat(lieder).forEach(function(p){var ch=ce("button",{cls:"chip"+(filterV===p?" active":""),text:p==="alle"?"Alle Versionen":p});ch.addEventListener("click",(function(pp){return function(){S.songFilterV=pp;showPage("songs");};})(p));cr.appendChild(ch);});
+    page.appendChild(cr);
+  }
+  if(stimmlagen.length>0){
+    var cr2=ce("div",{cls:"chip-row",style:"margin-top:-6px"});
+    ["alle"].concat(stimmlagen).forEach(function(p){var ch=ce("button",{cls:"chip"+(filterS===p?" active":""),text:p==="alle"?"Alle Stimmen":p});ch.addEventListener("click",(function(pp){return function(){S.songFilterS=pp;showPage("songs");};})(p));cr2.appendChild(ch);});
+    page.appendChild(cr2);
+  }
+  if(titles.length>1){
+    var cr3=ce("div",{cls:"chip-row",style:"margin-top:-6px"});
+    ["alle"].concat(titles.sort()).forEach(function(p){
+      var ch=ce("button",{cls:"chip"+(filterL===p?" active":""),text:p==="alle"?"Alle Lieder":p});
+      ch.addEventListener("click",(function(pp){return function(){S.songFilterL=pp;showPage("songs");};})(p));
+      cr3.appendChild(ch);
+    });
+    page.appendChild(cr3);
+  }
+  if(filtered.length===0)page.appendChild(ce("div",{cls:"alert alert-info",text:"Noch keine Songs vorhanden."}));
+  filtered.forEach(function(s){
+    var ac=ce("div",{cls:"audio-card"});
+    var pb=ce("button",{cls:"play-btn",html:"&#9654;"});pb.id="play-"+s.id;
+    pb.addEventListener("click",(function(ss){return function(){togglePlay(ss);};})(s));ac.appendChild(pb);
+    var ai=ce("div",{cls:"audio-info"});ai.appendChild(ce("div",{cls:"audio-title",text:s.title}));
+    if(s.description)ai.appendChild(ce("div",{cls:"audio-desc",text:s.description}));
+    var pills=ce("div",{style:"display:flex;gap:6px;flex-wrap:wrap;margin-top:5px"});
+    if(s.stimmlage)pills.appendChild(ce("span",{cls:"pill pill-red",text:s.stimmlage}));
+    if(s.lied)pills.appendChild(ce("span",{cls:"pill pill-neutral",text:s.lied}));
+    if(!s.stream_url)pills.appendChild(ce("span",{cls:"pill",style:"background:var(--w-bg);color:var(--w-txt)",text:"\u26A0 Kein Audio"}));
+    ai.appendChild(pills);
+    var pb2=ce("div",{cls:"progress-bar",style:"cursor:pointer"});
+    var pf=ce("div",{cls:"progress-fill",style:"width:0%"});pf.id="prog-"+s.id;pb2.appendChild(pf);
+    pb2.addEventListener("click",(function(ss){return function(e){
+      if(!currentAudio||currentSongId!==ss.id)return;
+      var rect=pb2.getBoundingClientRect();
+      var pct=(e.clientX-rect.left)/rect.width;
+      currentAudio.currentTime=pct*currentAudio.duration;
+    };})(s));
+    ai.appendChild(pb2);
+    ac.appendChild(ai);
+    var btns=ce("div",{style:"display:flex;gap:6px;flex-shrink:0"});
+    if(s.downloadable&&s.stream_url){var dl=ce("a",{cls:"btn btn-sm",html:"Download",href:s.stream_url,download:""});btns.appendChild(dl);}
+    if(S.user.role==="admin"){var esb=ce("button",{cls:"btn btn-sm",text:"Bearbeiten"});esb.addEventListener("click",(function(ss){return function(){openSongEditModal(ss);};})(s));btns.appendChild(esb);var db=ce("button",{cls:"btn btn-sm btn-danger",text:"L\u00f6schen"});db.addEventListener("click",(function(id){return function(){delSong(id);};})(s.id));btns.appendChild(db);}
+    ac.appendChild(btns);page.appendChild(ac);
+  });
+  page.appendChild(ce("div",{id:"song-modal"}));return page;
+}
+function togglePlay(s){
+  var btn=ge("play-"+s.id);
+  // If same song: toggle pause/resume
+  if(currentSongId===s.id&&currentAudio){
+    if(currentAudio.paused){
+      currentAudio.play().catch(function(){});
+      if(btn)btn.innerHTML="&#9646;&#9646;";
+    } else {
+      currentAudio.pause();
+      if(btn)btn.innerHTML="&#9654;";
+    }
+    return;
+  }
+  // Stop previous
+  if(currentAudio){currentAudio.pause();}
+  if(currentSongId&&currentSongId!==s.id){
+    var ob=ge("play-"+currentSongId);if(ob)ob.innerHTML="&#9654;";
+    var op=ge("prog-"+currentSongId);if(op)op.style.width="0%";
+  }
+  if(!s.stream_url){toast("Kein Audio verf\u00fcgbar");return;}
+  // Start new
+  currentSongId=s.id;
+  if(btn)btn.innerHTML="&#9646;&#9646;";
+  currentAudio=new Audio(s.stream_url);
+  currentAudio.play().catch(function(){});
+  currentAudio.addEventListener("timeupdate",function(){
+    var p=ge("prog-"+s.id);
+    if(p&&currentAudio.duration)p.style.width=(currentAudio.currentTime/currentAudio.duration*100)+"%";
+  });
+  currentAudio.addEventListener("ended",function(){
+    currentSongId=null;currentAudio=null;
+    if(btn)btn.innerHTML="&#9654;";
+    var p=ge("prog-"+s.id);if(p)p.style.width="0%";
+  });
+  currentAudio.addEventListener("pause",function(){if(btn&&currentAudio)btn.innerHTML="&#9654;";});
+  currentAudio.addEventListener("play",function(){if(btn)btn.innerHTML="&#9646;&#9646;";});
+}
+function openSongModal(){
+  var vt=voiceTypes(true);
+  var overlay=ce("div",{cls:"modal-overlay"});overlay.addEventListener("click",function(e){if(e.target===overlay)closeModal();});
+  var modal=ce("div",{cls:"modal"});
+  var mhd=ce("div",{cls:"modal-hd"});mhd.appendChild(ce("div",{cls:"modal-title",text:"Aufnahme hochladen"}));
+  var mc=ce("button",{cls:"modal-close",text:"\u00d7"});mc.addEventListener("click",closeModal);mhd.appendChild(mc);modal.appendChild(mhd);
+  var g1=ce("div",{cls:"form-grid"});g1.appendChild(mkField("sf-title","Titel *","input",null,""));
+  // Stimmlage Dropdown
+  var sf=ce("div",{cls:"form-field"});sf.appendChild(ce("label",{text:"Stimmlage"}));
+  var ssel=ce("select",{id:"sf-stimmlage"});
+  vt.forEach(function(v){ssel.appendChild(ce("option",{value:v,text:v}));});
+  sf.appendChild(ssel);g1.appendChild(sf);modal.appendChild(g1);
+  var g2=ce("div",{cls:"form-grid single"});
+  var lf=ce("div",{cls:"form-field"});lf.appendChild(ce("label",{text:"Version"}));
+  var lsel=ce("select",{id:"sf-lied"});
+  ([""].concat((S.settings.version_types||"Konzert,Probeaufnahme,Andry Liga!").split(",").map(function(v){return v.trim();}))).forEach(function(v){lsel.appendChild(ce("option",{value:v,text:v||"\u2013 keine"}));});
+  lf.appendChild(lsel);g2.appendChild(lf);modal.appendChild(g2);
+  var g3=ce("div",{cls:"form-grid single"});g3.appendChild(mkField("sf-desc","Beschreibung","textarea",null,""));modal.appendChild(g3);
+
+  // Upload area
+  var uf=ce("div",{cls:"form-field",style:"margin-bottom:1rem"});uf.appendChild(ce("label",{text:"Audiodatei (MP3/WAV/FLAC \u2013 wird zu Backblaze hochgeladen)"}));
+  var ua=ce("div",{cls:"upload-area",id:"sf-ua"});
+  var fi=ce("input",{id:"sf-file",type:"file",accept:"audio/*"});
+  var ul=ce("div",{cls:"upload-lbl",html:"\uD83C\uDFB5 Datei ausw\u00e4hlen oder hierher ziehen"});
+  var un=ce("div",{cls:"upload-name",id:"sf-fn",style:"display:none"});
+  fi.addEventListener("change",function(){if(fi.files[0]){un.textContent=fi.files[0].name;un.style.display="block";}});
+  ua.addEventListener("click",function(){fi.click();});
+  ua.addEventListener("dragover",function(e){e.preventDefault();ua.classList.add("over");});
+  ua.addEventListener("dragleave",function(){ua.classList.remove("over");});
+  ua.addEventListener("drop",function(e){e.preventDefault();ua.classList.remove("over");if(e.dataTransfer.files[0]){var dt=e.dataTransfer;fi.files=dt.files;un.textContent=dt.files[0].name;un.style.display="block";}});
+  ua.appendChild(fi);ua.appendChild(ul);ua.appendChild(un);uf.appendChild(ua);
+  // Progress
+  var uprog=ce("div",{cls:"upload-prog",id:"sf-prog"});uprog.appendChild(ce("div",{style:"font-size:12px;color:var(--muted)",text:"Wird hochgeladen\u2026"}));
+  var pb=ce("div",{cls:"upload-prog-bar"});var pf=ce("div",{cls:"upload-prog-fill",id:"sf-pbar"});pb.appendChild(pf);uprog.appendChild(pb);uf.appendChild(uprog);
+  modal.appendChild(uf);
+  var cr=ce("div",{cls:"check-row"});var cb=ce("input",{id:"sf-dl",type:"checkbox",checked:""});cb.checked=true;cr.appendChild(cb);cr.appendChild(ce("label",{text:"Download f\u00fcr Mitglieder erlauben"}));modal.appendChild(cr);
+  var mf=ce("div",{cls:"modal-footer"});
+  var ab=ce("button",{cls:"btn",text:"Abbrechen"});ab.addEventListener("click",closeModal);mf.appendChild(ab);
+  var sb=ce("button",{cls:"btn btn-red",text:"Speichern"});sb.addEventListener("click",function(){saveSong(sb);});mf.appendChild(sb);
+  modal.appendChild(mf);overlay.appendChild(modal);ge("modal-container").innerHTML="";ge("modal-container").appendChild(overlay);
+}
+function saveSong(btn){
+  var title=ge("sf-title").value;if(!title){toast("Titel ist Pflichtfeld");return;}
+  var file=ge("sf-file").files[0];if(!file){toast("Bitte Audiodatei ausw\u00e4hlen");return;}
+  btn.disabled=true;btn.textContent="Hochladen\u2026";
+  ge("sf-prog").style.display="block";
+  var fd=new FormData();fd.append("title",title);fd.append("description",ge("sf-desc").value||"");fd.append("lied",ge("sf-lied").value||"");fd.append("stimmlage",ge("sf-stimmlage").value||"");fd.append("downloadable",ge("sf-dl").checked?"1":"0");fd.append("audio",file);
+  var xhr=new XMLHttpRequest();xhr.open("POST",API+"/songs.php");xhr.withCredentials=true;
+  xhr.upload.addEventListener("progress",function(e){if(e.lengthComputable){ge("sf-pbar").style.width=Math.round(e.loaded/e.total*100)+"%";}});
+  xhr.addEventListener("load",function(){
+    try{var d=JSON.parse(xhr.responseText);if(xhr.status>=400){toast("Fehler: "+(d.error||xhr.status));btn.disabled=false;btn.textContent="Speichern";ge("sf-prog").style.display="none";return;}
+    apiGet("/songs.php").then(function(songs){S.songs=songs;toast("Song gespeichert \u2713");closeModal();showPage("songs");});}
+    catch(e){toast("Fehler beim Verarbeiten");btn.disabled=false;btn.textContent="Speichern";}
+  });
+  xhr.addEventListener("error",function(){toast("Netzwerkfehler");btn.disabled=false;btn.textContent="Speichern";});
+  xhr.send(fd);
+}
+
+function openSongEditModal(s){
+  var vt=voiceTypes(true);
+  var overlay=ce("div",{cls:"modal-overlay"});overlay.addEventListener("click",function(e){if(e.target===overlay)closeModal();});
+  var modal=ce("div",{cls:"modal"});
+  var mhd=ce("div",{cls:"modal-hd"});mhd.appendChild(ce("div",{cls:"modal-title",text:"Aufnahme bearbeiten"}));
+  var mc=ce("button",{cls:"modal-close",text:"×"});mc.addEventListener("click",closeModal);mhd.appendChild(mc);modal.appendChild(mhd);
+  var g1=ce("div",{cls:"form-grid"});g1.appendChild(mkField("se-title","Titel *","input",null,s.title));
+  var sf=ce("div",{cls:"form-field"});sf.appendChild(ce("label",{text:"Stimmlage"}));
+  var ssel=ce("select",{id:"se-stimmlage"});
+  vt.forEach(function(v){var o=ce("option",{value:v,text:v});if(v===s.stimmlage)o.selected=true;ssel.appendChild(o);});
+  sf.appendChild(ssel);g1.appendChild(sf);modal.appendChild(g1);
+  var g2=ce("div",{cls:"form-grid single"});
+  var lf2=ce("div",{cls:"form-field"});lf2.appendChild(ce("label",{text:"Version"}));
+  var lsel2=ce("select",{id:"se-lied"});
+  ([""].concat((S.settings.version_types||"Konzert,Probeaufnahme,Andry Liga!").split(",").map(function(v){return v.trim();}))).forEach(function(v){var o=ce("option",{value:v,text:v||"\u2013 keine"});if(v===(s.lied||""))o.selected=true;lsel2.appendChild(o);});
+  lf2.appendChild(lsel2);g2.appendChild(lf2);modal.appendChild(g2);
+  var g3=ce("div",{cls:"form-grid single"});g3.appendChild(mkField("se-desc","Beschreibung","textarea",null,s.description||""));modal.appendChild(g3);
+  var cr2=ce("div",{cls:"check-row"});var cb=ce("input",{id:"se-dl",type:"checkbox"});cb.checked=!!s.downloadable;cr2.appendChild(cb);cr2.appendChild(ce("label",{text:"Download für Mitglieder erlauben"}));modal.appendChild(cr2);
+  var mf=ce("div",{cls:"modal-footer"});
+  var ab=ce("button",{cls:"btn",text:"Abbrechen"});ab.addEventListener("click",closeModal);mf.appendChild(ab);
+  var sb=ce("button",{cls:"btn btn-red",text:"Speichern"});
+  sb.addEventListener("click",function(){
+    var d={id:s.id,title:ge("se-title").value,lied:ge("se-lied").value,stimmlage:ge("se-stimmlage").value,description:ge("se-desc").value,downloadable:ge("se-dl").checked};
+    if(!d.title){toast("Titel ist Pflichtfeld");return;}
+    sb.disabled=true;sb.textContent="Speichern…";
+    apiPut("/songs.php",d).then(function(){
+      for(var i=0;i<S.songs.length;i++){if(S.songs[i].id===s.id){Object.assign(S.songs[i],d);break;}}
+      toast("Gespeichert ✓");closeModal();showPage("songs");
+    }).catch(function(e){toast("Fehler: "+e.message);sb.disabled=false;sb.textContent="Speichern";});
+  });
+  mf.appendChild(sb);modal.appendChild(mf);overlay.appendChild(modal);
+  ge("modal-container").innerHTML="";ge("modal-container").appendChild(overlay);
+}
+function delSong(id){if(!confirm("Song l\u00f6schen?"))return;apiDel("/songs.php?id="+id).then(function(){S.songs=S.songs.filter(function(s){return s.id!==id;});toast("Gel\u00f6scht");showPage("songs");}).catch(function(e){toast("Fehler: "+e.message);});}
+
+// ── LIEDTEXTE ──
+function buildTexte(){
+  var sel=null;for(var i=0;i<S.lyrics.length;i++){if(S.lyrics[i].id===S.selLyric){sel=S.lyrics[i];break;}}
+  var page=ce("div",{cls:"page"});
+  var hd=ce("div",{cls:"page-hd"});var hdl=ce("div");hdl.appendChild(ce("div",{cls:"page-title",text:"Liedtexte"}));hdl.appendChild(ce("div",{cls:"page-sub",text:S.lyrics.length+" Texte"}));hd.appendChild(hdl);
+  if(S.user.role==="admin"){var ab=ce("button",{cls:"btn btn-red",text:"+ Text hinzuf\u00fcgen"});ab.addEventListener("click",openLyricModal);hd.appendChild(ab);}
+  page.appendChild(hd);
+  if(S.user.role==="admin"){
+    var mdhint=ce("div",{style:"border-left:3px solid var(--border);padding:.5rem .9rem;margin-bottom:.9rem;font-size:12px;color:var(--muted);line-height:1.8;background:var(--parch);border-radius:0 var(--rs) var(--rs) 0"});
+    mdhint.innerHTML="<strong style='color:var(--text);font-family:var(--serif)'>Markdown</strong> &nbsp;&mdash;&nbsp; <code>**fett**</code> &rarr; <strong>fett</strong> &nbsp; <code>*kursiv*</code> &rarr; <em>kursiv</em> &nbsp; <code># Titel</code> &rarr; Überschrift &nbsp; Leerzeile = Abschnitt";
+    page.appendChild(mdhint);
+  }
+  var layout=ce("div",{style:"display:flex;gap:1.25rem;flex-wrap:wrap;align-items:flex-start"});
+  var listCol=ce("div",{style:"flex:0 0 210px;min-width:180px"});
+  if(S.lyrics.length===0)listCol.appendChild(ce("div",{style:"font-size:13px;color:var(--muted)",text:"Noch keine Liedtexte."}));
+  else S.lyrics.forEach(function(l){
+    var lc=ce("div",{cls:"card lyric-item",style:"padding:.8rem 1rem;cursor:pointer;margin-bottom:5px;border-color:"+(S.selLyric===l.id?"var(--red)":"var(--border)")+";background:"+(S.selLyric===l.id?"var(--red-lt)":"#fff")});
+    lc.dataset.title=l.title;lc.appendChild(ce("div",{style:"font-weight:500;font-size:14px;color:"+(S.selLyric===l.id?"var(--red)":"var(--text)"),text:l.title}));
+    lc.addEventListener("click",(function(id){return function(){S.selLyric=id;showPage("texte");};})(l.id));listCol.appendChild(lc);
+  });
+  layout.appendChild(listCol);
+  var detCol;
+  if(sel){
+    detCol=ce("div",{style:"flex:1 1 300px;min-width:0"});var dc=ce("div",{cls:"card"});
+    var dhd=ce("div",{cls:"section-hd"});dhd.appendChild(ce("h2",{text:sel.title}));
+    var dbtns=ce("div",{style:"display:flex;gap:6px"});
+    if(S.user.role==="admin"){var editlb=ce("button",{cls:"btn btn-sm",text:"Bearbeiten"});editlb.addEventListener("click",(function(sl){return function(){openLyricModal(sl);};})(sel));dbtns.appendChild(editlb);var delb=ce("button",{cls:"btn btn-sm btn-danger",text:"L\u00f6schen"});delb.addEventListener("click",function(){delLyric(sel.id);});dbtns.appendChild(delb);}
+    if(sel.type==="pdf"&&sel.pdf_url){var dlb=ce("a",{cls:"btn btn-sm btn-red",text:"\uD83D\uDCC5 PDF \u00f6ffnen",href:sel.pdf_url,target:"_blank"});dbtns.appendChild(dlb);}
+    var clb=ce("button",{cls:"btn btn-sm",text:"\u00d7"});clb.addEventListener("click",function(){S.selLyric=null;showPage("texte");});dbtns.appendChild(clb);
+    dhd.appendChild(dbtns);dc.appendChild(dhd);
+    
+    var html=(sel.content||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>").replace(/\*([^*]+)\*/g,"<em>$1</em>").replace(/^# (.+)$/gm,"<h3 style='font-family:var(--serif);margin:.5em 0'>$1</h3>").replace(/\n/g,"<br>");
+    dc.appendChild(ce("div",{style:"font-family:var(--serif);font-size:16px;line-height:2.1",html:html}));
+    detCol.appendChild(dc);
+  } else {
+    detCol=ce("div",{style:"flex:1 1 300px;display:flex;align-items:center;justify-content:center;min-height:200px;color:var(--muted);font-size:14px;text-align:center"});
+    detCol.appendChild(ce("div",{html:"\uD83D\uDCC4<br><br>Lied aus der Liste w\u00e4hlen"}));
+  }
+  layout.appendChild(detCol);page.appendChild(layout);page.appendChild(ce("div",{id:"lyric-modal"}));return page;
+}
+function openLyricModal(editLyric){
+  var overlay=ce("div",{cls:"modal-overlay"});overlay.addEventListener("click",function(e){if(e.target===overlay)closeModal();});
+  var modal=ce("div",{cls:"modal"});
+  var mhd=ce("div",{cls:"modal-hd"});
+  mhd.appendChild(ce("div",{cls:"modal-title",text:editLyric?"Liedtext bearbeiten":"Liedtext hinzuf\u00fcgen"}));
+  var mc=ce("button",{cls:"modal-close",text:"\u00d7"});mc.addEventListener("click",closeModal);mhd.appendChild(mc);modal.appendChild(mhd);
+  var g1=ce("div",{cls:"form-grid single"});g1.appendChild(mkField("lf-title","Titel *","input",null,editLyric?editLyric.title:""));modal.appendChild(g1);
+
+  var g3=ce("div",{cls:"form-grid single"});
+  var tf=ce("div",{cls:"form-field"});tf.appendChild(ce("label",{text:"Text (Markdown)"}));
+  var ta=ce("textarea",{id:"lf-content",style:"min-height:260px;font-family:monospace;font-size:13px;line-height:1.6"});
+  if(editLyric&&editLyric.content)ta.value=editLyric.content;
+  tf.appendChild(ta);g3.appendChild(tf);modal.appendChild(g3);
+  var mf=ce("div",{cls:"modal-footer"});
+  var ab=ce("button",{cls:"btn",text:"Abbrechen"});ab.addEventListener("click",closeModal);mf.appendChild(ab);
+  var sb=ce("button",{cls:"btn btn-red",text:editLyric?"Speichern":"Hinzuf\u00fcgen"});
+  sb.addEventListener("click",function(){saveLyric(sb,editLyric?editLyric.id:null);});mf.appendChild(sb);
+  modal.appendChild(mf);overlay.appendChild(modal);ge("modal-container").innerHTML="";ge("modal-container").appendChild(overlay);
+}
+function saveLyric(btn,editId){
+  var title=ge("lf-title").value;if(!title){toast("Titel ist Pflichtfeld");return;}
+  var content=ge("lf-content").value||"";
+  btn.disabled=true;btn.textContent="Speichern\u2026";
+  var method=editId?"PUT":"POST";
+  var body=JSON.stringify({id:editId,title:title,type:"markdown",content:content});
+  apiFetch("/lyrics.php",{method:method,body:body})
+  .then(function(){return apiGet("/lyrics.php");})
+  .then(function(lyrics){S.lyrics=lyrics;toast("Gespeichert \u2713");closeModal();showPage("texte");})
+  .catch(function(e){toast("Fehler: "+e.message);btn.disabled=false;btn.textContent="Speichern";});
+}
+function delLyric(id){if(!confirm("Liedtext l\u00f6schen?"))return;apiDel("/lyrics.php?id="+id).then(function(){S.lyrics=S.lyrics.filter(function(l){return l.id!==id;});S.selLyric=null;toast("Gel\u00f6scht");showPage("texte");}).catch(function(e){toast("Fehler: "+e.message);});}
+
+// ── KALENDER ──
+function buildKalender(){
+  var view=S.kalTab;var today=new Date();var todayStr=today.toISOString().split("T")[0];
+  var y=S.calYear;var m=S.calMonth;var page=ce("div",{cls:"page"});
+  page.appendChild(ce("div",{cls:"page-title",text:"Kalender"}));page.appendChild(ce("div",{cls:"page-sub",text:"Proben und Termine"}));
+  var tabs=ce("div",{cls:"tabs"});
+  [{id:"month",label:"\uD83D\uDCC5 Monat"},{id:"list",label:"\uD83D\uDCCB Liste"},{id:"ical",label:"\uD83D\uDCE1 Abonnieren"}].forEach(function(t){
+    var tb=ce("button",{cls:"tab"+(view===t.id?" active":""),text:t.label});tb.addEventListener("click",(function(tid){return function(){S.kalTab=tid;showPage("kalender");};})(t.id));tabs.appendChild(tb);
+  });page.appendChild(tabs);
+  if(view==="month"){
+    var card=ce("div",{cls:"card"});var nav=ce("div",{cls:"cal-nav"});
+    var pb=ce("button",{cls:"btn btn-sm",text:"\u2039"});pb.addEventListener("click",function(){if(S.calMonth===0){S.calMonth=11;S.calYear--;}else S.calMonth--;showPage("kalender");});nav.appendChild(pb);
+    nav.appendChild(ce("span",{cls:"cal-month",text:MONTHS[m]+" "+y}));
+    var nb=ce("button",{cls:"btn btn-sm",text:"\u203a"});nb.addEventListener("click",function(){if(S.calMonth===11){S.calMonth=0;S.calYear++;}else S.calMonth++;showPage("kalender");});nav.appendChild(nb);card.appendChild(nav);
+    var head=ce("div",{cls:"cal-head"});DAYS.forEach(function(d){head.appendChild(ce("div",{cls:"cal-head-cell",text:d}));});card.appendChild(head);
+    var grid=ce("div",{cls:"cal-grid"});
+    var fd=new Date(y,m,1);var sd=fd.getDay();if(sd===0)sd=7;sd--;
+    var dIM=new Date(y,m+1,0).getDate();var dIP=new Date(y,m,0).getDate();
+    var cells=[];for(var i=sd-1;i>=0;i--)cells.push({day:dIP-i,cur:false});for(var j=1;j<=dIM;j++)cells.push({day:j,cur:true});while(cells.length<42)cells.push({day:cells.length-sd-dIM+1,cur:false});
+    cells.forEach(function(c){
+      var ds=c.cur?(y+"-"+String(m+1).padStart(2,"0")+"-"+String(c.day).padStart(2,"0")):null;
+      var evs=ds?S.rehearsals.filter(function(r){return r.date===ds;}):[];
+      var cc=ce("div",{cls:"cal-cell"+(ds===todayStr?" today":"")+(c.cur?"":" other")});
+      cc.appendChild(ce("div",{cls:"cal-day",style:"font-size:12px;font-weight:500",text:String(c.day)}));
+      evs.slice(0,2).forEach(function(ev){cc.appendChild(ce("div",{cls:"cal-ev",text:ev.title}));});grid.appendChild(cc);
+    });card.appendChild(grid);page.appendChild(card);
+  }
+  if(view==="list"){
+    var lcard=ce("div",{cls:"card"});
+    var upcoming=S.rehearsals.filter(function(r){return r.date>=todayStr;}).sort(function(a,b){return a.date.localeCompare(b.date);});
+    if(upcoming.length===0)lcard.appendChild(ce("div",{style:"color:var(--muted);font-size:14px",text:"Keine kommenden Termine."}));
+    upcoming.forEach(function(r){
+      var row=ce("div",{cls:"item-row"});row.appendChild(ce("div",{cls:"item-icon red",text:"\uD83D\uDCC5"}));
+      var main=ce("div",{cls:"item-main"});main.appendChild(ce("div",{cls:"item-title",text:r.title}));
+      main.appendChild(ce("div",{cls:"item-meta",text:fmt(r.date)+(fmtTime(r.time,r.time_to)?" \u00b7 "+fmtTime(r.time,r.time_to):"")}));
+      if(r.location)main.appendChild(ce("div",{cls:"item-meta",text:"\uD83D\uDCCD "+r.location}));
+      row.appendChild(main);lcard.appendChild(row);
+    });page.appendChild(lcard);
+  }
+  if(view==="ical"){
+    var icard=ce("div",{cls:"card"});
+    icard.appendChild(ce("h2",{style:"font-family:var(--serif);font-size:18px;margin-bottom:8px",text:"Kalender abonnieren"}));
+    icard.appendChild(ce("p",{style:"font-size:14px;color:var(--muted);line-height:1.6;margin-bottom:1.25rem",text:"Abonniere den Probenkalender direkt in deiner Kalender-App."}));
+    var token=S.user.ical_token||"";
+    var allUrl=window.location.origin+"/api/ical.php?token=all";
+    var persUrl=window.location.origin+"/api/ical.php?token="+token+"&personal=1";
+    function mkIcalBox(label,url){
+      var box=ce("div",{style:"margin-bottom:.75rem"});box.appendChild(ce("div",{style:"font-size:13px;font-weight:500;margin-bottom:.4rem",text:label}));
+      var ib=ce("div",{cls:"ical-box"});ib.appendChild(ce("span",{style:"color:var(--red);font-size:18px;flex-shrink:0",text:"\uD83D\uDCE1"}));ib.appendChild(ce("span",{cls:"ical-url",text:url}));
+      var cpb=ce("button",{cls:"btn btn-sm",text:"Kopieren"});cpb.addEventListener("click",function(){if(navigator.clipboard)navigator.clipboard.writeText(url);toast("Link kopiert \u2713");});ib.appendChild(cpb);box.appendChild(ib);return box;
+    }
+    icard.appendChild(mkIcalBox("Alle Proben (public)",allUrl));
+    icard.appendChild(mkIcalBox("Meine Proben (nur Zusagen & Vielleicht)",persUrl));
+    icard.appendChild(ce("p",{style:"font-size:12px;color:var(--muted);margin-top:.5rem;line-height:1.6",html:"<b>Google Calendar:</b> Einstellungen \u2192 Weitere Kalender \u2192 Per URL &nbsp;|&nbsp; <b>Apple:</b> Ablage \u2192 Neues Kalenderabonnement &nbsp;|&nbsp; <b>Outlook:</b> Kalender hinzuf\u00fcgen \u2192 Aus dem Internet"}));
+    page.appendChild(icard);
+  }
+  return page;
+}
+
+// ── ADMIN ──
+function buildAdmin(){
+  var tab=S.adminTab;var active=S.users.filter(function(u){return u.active;});
+  var page=ce("div",{cls:"page"});
+  page.appendChild(ce("div",{cls:"page-title",text:"Administration"}));page.appendChild(ce("div",{cls:"page-sub",text:"Mitglieder, Inhalte und Einstellungen"}));
+  var grid=ce("div",{cls:"card-grid"});
+  [{v:active.length,l:"Aktive Mitglieder"},{v:S.rehearsals.length,l:"Proben"},{v:S.songs.length,l:"Aufnahmen"},{v:S.lyrics.length,l:"Liedtexte"}].forEach(function(m){grid.appendChild(mkMetric(m.v,m.l,null));});page.appendChild(grid);
+  var tabs=ce("div",{cls:"tabs"});
+  [{id:"mitglieder",label:"Mitglieder"},{id:"stimmen",label:"Stimmlage"},{id:"einstellungen",label:"Einstellungen"},{id:"rechte",label:"Rechte"}].forEach(function(t){
+    var tb=ce("button",{cls:"tab"+(tab===t.id?" active":""),text:t.label});tb.addEventListener("click",(function(tid){return function(){S.adminTab=tid;showPage("admin");};})(t.id));tabs.appendChild(tb);
+  });page.appendChild(tabs);
+
+  if(tab==="mitglieder"){
+    var card=ce("div",{cls:"card"});var hd=ce("div",{cls:"section-hd"});hd.appendChild(ce("h2",{text:"Mitgliederliste ("+S.users.length+")"}));
+    var btngrp=ce("div",{style:"display:flex;gap:6px"});
+    var ab=ce("button",{cls:"btn btn-red btn-sm",text:"+ Hinzuf\u00fcgen"});ab.addEventListener("click",openUserModal);btngrp.appendChild(ab);
+    var csvib=ce("button",{cls:"btn btn-sm",text:"CSV Import"});csvib.addEventListener("click",openCsvImport);btngrp.appendChild(csvib);
+    hd.appendChild(btngrp);card.appendChild(hd);
+    var wrap=ce("div",{style:"overflow-x:auto"});var tbl=ce("table",{cls:"data-table"});
+    var thead=ce("thead"),tr0=ce("tr");["Name","E-Mail","Stimme","Rolle","Status",""].forEach(function(h){tr0.appendChild(ce("th",{text:h}));});thead.appendChild(tr0);tbl.appendChild(thead);
+    var tbody=ce("tbody");
+    S.users.forEach(function(u){
+      var tr=ce("tr");tr.appendChild(ce("td",{},[ce("b",{text:u.name})]));tr.appendChild(ce("td",{style:"color:var(--muted)",text:u.email}));
+      tr.appendChild(ce("td",{},[vbadge(u.voice)]));
+      var rb=ce("span",{cls:"badge "+(u.role==="admin"?"badge-admin":"badge-member"),style:"cursor:pointer",text:u.role==="admin"?"Admin":"Mitglied",title:"Rolle wechseln"});
+      rb.addEventListener("click",(function(uu){return function(){toggleRole(uu);};})(u));tr.appendChild(ce("td",{},[rb]));
+      tr.appendChild(ce("td",{},[ce("span",{cls:"pill "+(u.active?"pill-yes":"pill-no"),text:u.active?"Aktiv":"Inaktiv"})]));
+      var emb=ce("button",{cls:"btn btn-sm",text:"Bearbeiten"});emb.addEventListener("click",(function(uu){return function(){openUserEditModal(uu);};})(u));
+      var tb2=ce("button",{cls:"btn btn-sm "+(u.active?"btn-danger":"btn-yes"),text:u.active?"Deaktivieren":"Aktivieren"});
+      tb2.addEventListener("click",(function(uu){return function(){toggleActive(uu);};})(u));
+      var dlb=ce("button",{cls:"btn btn-sm btn-danger",text:"Löschen"});
+      dlb.addEventListener("click",(function(uu){return function(){deleteUser(uu);};})(u));
+      tr.appendChild(ce("td",{},[emb,ce("span",{style:"display:inline-block;width:4px"}),tb2,ce("span",{style:"display:inline-block;width:4px"}),dlb]));tbody.appendChild(tr);
+    });tbl.appendChild(tbody);wrap.appendChild(tbl);card.appendChild(wrap);page.appendChild(card);
+  }
+  if(tab==="stimmen"){
+    var sc=ce("div",{cls:"card"});
+    voiceTypes().forEach(function(vt){
+      var vk=vt.charAt(0);
+      var ms=active.filter(function(u){return u.voice===vk||u.voice===vt;});
+      var div=ce("div",{style:"margin-bottom:1.25rem"});
+      var row=ce("div",{style:"display:flex;align-items:center;gap:8px;margin-bottom:8px"});
+      row.appendChild(vbadge(vk));row.appendChild(ce("span",{style:"font-size:13px;color:var(--muted)",text:vt+" \u2013 "+ms.length+" Mitglieder"}));div.appendChild(row);
+      if(ms.length===0)div.appendChild(ce("span",{style:"font-size:13px;color:var(--muted)",text:"\u2013"}));
+      else ms.forEach(function(u){div.appendChild(ce("span",{style:"display:inline-block;margin:0 4px 4px 0;font-size:13px;padding:4px 12px;background:var(--parch);border-radius:20px;border:1px solid var(--border)",text:u.name}));});
+      sc.appendChild(div);
+    });page.appendChild(sc);
+  }
+  if(tab==="einstellungen"){
+    // ── Stimmlagen ──
+    var ec=ce("div",{cls:"card"});
+    ec.appendChild(ce("h2",{style:"font-family:var(--serif);font-size:18px;margin-bottom:.4rem",text:"Stimmlagen"}));
+    ec.appendChild(ce("p",{style:"font-size:13px;color:var(--muted);margin-bottom:1rem",text:"Verfügbare Stimmlagen. Toggles: Mitglieder-Zuweisung / Aufnahmen-Dropdown."}));
+    var vtRaw=S.settings.voice_types_config?JSON.parse(S.settings.voice_types_config):(voiceTypes().map(function(v){return {name:v,members:true,songs:true};}));
+    function renderVoiceList(container,items,settingKey,addLabel){
+      container.innerHTML="";
+      items.forEach(function(item,i){
+        var row=ce("div",{style:"display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border)"});
+        row.appendChild(ce("span",{style:"flex:1;font-size:14px;font-weight:500",text:item.name}));
+        // Members toggle
+        var mt=ce("button",{cls:"btn btn-sm"+(item.members?" btn-yes":""),text:"Mitglieder",style:"min-width:90px"});
+        mt.addEventListener("click",(function(idx2,arr){return function(){arr[idx2].members=!arr[idx2].members;renderVoiceList(container,arr,settingKey,addLabel);saveVoiceConfig(arr,settingKey);};})(i,items));
+        row.appendChild(mt);
+        // Songs toggle
+        var st=ce("button",{cls:"btn btn-sm"+(item.songs?" btn-yes":""),text:"Aufnahmen",style:"min-width:90px"});
+        st.addEventListener("click",(function(idx2,arr){return function(){arr[idx2].songs=!arr[idx2].songs;renderVoiceList(container,arr,settingKey,addLabel);saveVoiceConfig(arr,settingKey);};})(i,items));
+        row.appendChild(st);
+        // Delete
+        var db=ce("button",{cls:"btn btn-sm btn-danger",text:"Löschen"});
+        db.addEventListener("click",(function(idx2,arr){return function(){arr.splice(idx2,1);renderVoiceList(container,arr,settingKey,addLabel);saveVoiceConfig(arr,settingKey);};})(i,items));
+        row.appendChild(db);
+        container.appendChild(row);
+      });
+      // Add new
+      var addRow=ce("div",{style:"display:flex;gap:8px;margin-top:10px;align-items:center"});
+      var addInp=ce("input",{placeholder:addLabel,style:"flex:1;padding:7px 10px;border:1px solid var(--border);border-radius:var(--rs);font-family:var(--sans);font-size:13px;background:var(--cream)"});
+      var addBtn=ce("button",{cls:"btn btn-sm btn-red",text:"+ Hinzufügen"});
+      addBtn.addEventListener("click",function(){
+        var n=addInp.value.trim();if(!n)return;
+        items.push({name:n,members:true,songs:true});
+        renderVoiceList(container,items,settingKey,addLabel);
+        saveVoiceConfig(items,settingKey);
+      });
+      addRow.appendChild(addInp);addRow.appendChild(addBtn);container.appendChild(addRow);
+    }
+    function saveVoiceConfig(arr,key){
+      var simpleList=arr.filter(function(x){return x.members;}).map(function(x){return x.name;}).join(",");
+      var songsList=arr.filter(function(x){return x.songs;}).map(function(x){return x.name;}).join(",");
+      var cfg=JSON.stringify(arr);
+      var payload={};payload[key]=cfg;
+      if(key==="voice_types_config"){payload.voice_types=simpleList;payload.voice_types_songs=songsList;}
+      else{payload.version_types=songsList;}
+      apiPut("/settings.php",payload).then(function(){
+        if(key==="voice_types_config"){S.settings.voice_types=simpleList;S.settings.voice_types_songs=songsList;S.settings.voice_types_config=cfg;}
+        else{S.settings.version_types=songsList;S.settings.version_config=cfg;}
+        toast("Gespeichert ✓");
+      }).catch(function(e){toast("Fehler: "+e.message);});
+    }
+    var vlist=ce("div");ec.appendChild(vlist);
+    renderVoiceList(vlist,vtRaw,"voice_types_config","Neue Stimmlage…");
+    page.appendChild(ec);
+    // ── Versionen ──
+    var vc3=ce("div",{cls:"card"});
+    vc3.appendChild(ce("h2",{style:"font-family:var(--serif);font-size:18px;margin-bottom:.4rem",text:"Versionen"}));
+    vc3.appendChild(ce("p",{style:"font-size:13px;color:var(--muted);margin-bottom:1rem",text:"Verfügbare Versionen für Aufnahmen."}));
+    var verRaw=S.settings.version_config?JSON.parse(S.settings.version_config):((S.settings.version_types||"Konzert,Probeaufnahme,Andry Liga!").split(",").map(function(v){return {name:v.trim(),members:false,songs:true};}));
+    var vrlist=ce("div");vc3.appendChild(vrlist);
+    renderVoiceList(vrlist,verRaw,"version_config","Neue Version…");
+    page.appendChild(vc3);
+  }
+    if(tab==="rechte"){
+    var rc=ce("div",{cls:"card"});var wrap2=ce("div",{style:"overflow-x:auto"});var tbl2=ce("table",{cls:"data-table"});
+    var th2=ce("thead"),tr2=ce("tr");["Funktion","Mitglied","Admin"].forEach(function(h){tr2.appendChild(ce("th",{text:h}));});th2.appendChild(tr2);tbl2.appendChild(th2);
+    var tb3=ce("tbody");
+    [["Dashboard",1,1],["Proben ansehen",1,1],["Zu-/Absagen",1,1],["Aufnahmen anh\u00f6ren",1,1],["Kalender abonnieren",1,1],["Liedtexte lesen",1,1],["Proben erstellen/l\u00f6schen",0,1],["Songs hochladen/l\u00f6schen",0,1],["Liedtexte verwalten",0,1],["Mitglieder verwalten",0,1],["Stimmlagen konfigurieren",0,1],["CSV-Export",0,1]].forEach(function(r){
+      var tr3=ce("tr");tr3.appendChild(ce("td",{text:r[0]}));tr3.appendChild(ce("td",{style:"color:"+(r[1]?"var(--s-txt)":"var(--muted)")+";font-weight:"+(r[1]?600:400),text:r[1]?"\u2713":"\u2013"}));tr3.appendChild(ce("td",{style:"color:"+(r[2]?"var(--s-txt)":"var(--muted)")+";font-weight:"+(r[2]?600:400),text:r[2]?"\u2713":"\u2013"}));tb3.appendChild(tr3);
+    });tbl2.appendChild(tb3);wrap2.appendChild(tbl2);rc.appendChild(wrap2);page.appendChild(rc);
+  }
+  page.appendChild(ce("div",{id:"user-modal"}));return page;
+}
+
+function openUserEditModal(u){
+  var vt=voiceTypes();
+  var overlay=ce("div",{cls:"modal-overlay"});overlay.addEventListener("click",function(e){if(e.target===overlay)closeModal();});
+  var modal=ce("div",{cls:"modal"});
+  var mhd=ce("div",{cls:"modal-hd"});mhd.appendChild(ce("div",{cls:"modal-title",text:"Mitglied bearbeiten"}));
+  var mc=ce("button",{cls:"modal-close",text:"\u00d7"});mc.addEventListener("click",closeModal);mhd.appendChild(mc);modal.appendChild(mhd);
+  var g1=ce("div",{cls:"form-grid"});g1.appendChild(mkField("ue-name","Name","input",null,u.name));g1.appendChild(mkField("ue-email","E-Mail","input","email",u.email));modal.appendChild(g1);
+  var g2=ce("div",{cls:"form-grid"});
+  var vs=ce("div",{cls:"form-field"});vs.appendChild(ce("label",{text:"Stimmlage"}));
+  var vsel=ce("select",{id:"ue-voice"});vt.forEach(function(v){var o=ce("option",{value:v,text:v});if(v===u.voice)o.selected=true;vsel.appendChild(o);});vs.appendChild(vsel);g2.appendChild(vs);
+  var rs=ce("div",{cls:"form-field"});rs.appendChild(ce("label",{text:"Rolle"}));
+  var rsel=ce("select",{id:"ue-role"});[{v:"member",l:"Mitglied"},{v:"admin",l:"Admin"}].forEach(function(r){var o=ce("option",{value:r.v,text:r.l});if(r.v===u.role)o.selected=true;rsel.appendChild(o);});rs.appendChild(rsel);g2.appendChild(rs);modal.appendChild(g2);
+  var g3=ce("div",{cls:"form-grid single"});g3.appendChild(mkField("ue-pw","Neues Passwort (leer = unver\u00e4ndert)","input","password",""));modal.appendChild(g3);
+  var mf=ce("div",{cls:"modal-footer"});
+  var ab=ce("button",{cls:"btn",text:"Abbrechen"});ab.addEventListener("click",closeModal);mf.appendChild(ab);
+  var sb=ce("button",{cls:"btn btn-red",text:"Speichern"});
+  sb.addEventListener("click",function(){
+    var d={id:u.id,name:ge("ue-name").value,email:ge("ue-email").value,voice:ge("ue-voice").value,role:ge("ue-role").value};
+    var pw=ge("ue-pw").value;if(pw)d.password=pw;
+    if(!d.name){toast("Name erforderlich");return;}
+    sb.disabled=true;sb.textContent="Speichern\u2026";
+    apiPut("/users.php",d).then(function(){
+      Object.assign(u,{name:d.name,email:d.email,voice:d.voice,role:d.role});
+      toast("Gespeichert \u2713");closeModal();showPage("admin");
+    }).catch(function(e){toast("Fehler: "+e.message);sb.disabled=false;sb.textContent="Speichern";});
+  });
+  mf.appendChild(sb);modal.appendChild(mf);overlay.appendChild(modal);
+  ge("modal-container").innerHTML="";ge("modal-container").appendChild(overlay);
+}
+
+
+function openCsvImport(){
+  var overlay=ce("div",{cls:"modal-overlay"});overlay.addEventListener("click",function(e){if(e.target===overlay)closeModal();});
+  var modal=ce("div",{cls:"modal",style:"max-width:600px"});
+  var mhd=ce("div",{cls:"modal-hd"});mhd.appendChild(ce("div",{cls:"modal-title",text:"Mitglieder CSV Import"}));
+  var mc=ce("button",{cls:"modal-close",text:"×"});mc.addEventListener("click",closeModal);mhd.appendChild(mc);modal.appendChild(mhd);
+
+  // Format hint
+  var hint=ce("div",{cls:"alert alert-info",style:"font-size:12px;margin-bottom:1rem;line-height:1.7"});
+  hint.innerHTML="<strong>CSV-Format:</strong> Name, E-Mail, Stimmlage<br><code style=\"display:block;margin:.3rem 0;padding:.3rem .5rem;background:rgba(0,0,0,.06);border-radius:4px\">Markus Enzler,markus@constaphonix.ch,Bariton</code>Passwort für alle: <strong>Constaphonix_2026!</strong> &nbsp;&nbsp; Doppelte E-Mail: wird überschrieben.";
+  modal.appendChild(hint);
+
+  // File upload area
+  var uf=ce("div",{cls:"form-field",style:"margin-bottom:1rem"});uf.appendChild(ce("label",{text:"CSV-Datei auswählen"}));
+  var ua=ce("div",{cls:"upload-area",id:"csv-ua"});
+  var fi=ce("input",{id:"csv-file",type:"file",accept:".csv,text/csv"});
+  var ul=ce("div",{cls:"upload-lbl",text:"CSV-Datei auswählen"});
+  var un=ce("div",{cls:"upload-name",id:"csv-fn",style:"display:none"});
+  fi.addEventListener("change",function(){if(fi.files[0]){un.textContent=fi.files[0].name;un.style.display="block";parseCsvPreview(fi.files[0]);}});
+  ua.addEventListener("click",function(){fi.click();});
+  ua.appendChild(fi);ua.appendChild(ul);ua.appendChild(un);uf.appendChild(ua);modal.appendChild(uf);
+
+  // Preview area
+  var preview=ce("div",{id:"csv-preview",style:"display:none"});modal.appendChild(preview);
+
+  var mf=ce("div",{cls:"modal-footer"});
+  var ab=ce("button",{cls:"btn",text:"Abbrechen"});ab.addEventListener("click",closeModal);mf.appendChild(ab);
+  var sb=ce("button",{cls:"btn btn-red",id:"csv-import-btn",text:"Importieren",style:"display:none"});
+  sb.addEventListener("click",function(){executeCsvImport(sb);});mf.appendChild(sb);
+  modal.appendChild(mf);overlay.appendChild(modal);
+  ge("modal-container").innerHTML="";ge("modal-container").appendChild(overlay);
+}
+
+function parseCsvPreview(file){
+  var reader=new FileReader();
+  reader.onload=function(e){
+    var lines=e.target.result.split(/\r?\n/).filter(function(l){return l.trim();});
+    // Skip header if first line contains "name" or "mail"
+    var start=0;
+    if(lines[0]&&lines[0].toLowerCase().indexOf("mail")>-1) start=1;
+    var rows=[];
+    for(var i=start;i<lines.length;i++){
+      var parts=lines[i].split(",");
+      if(parts.length<2) continue;
+      var name=(parts[0]||"").trim();
+      var email=(parts[1]||"").trim();
+      var voice=(parts[2]||"").trim()||voiceTypes()[0]||"Bariton";
+      if(name&&email) rows.push({name:name,email:email,voice:voice});
+    }
+    window._csvRows=rows;
+    var preview=ge("csv-preview");
+    if(rows.length===0){preview.innerHTML='<div class="alert alert-danger">Keine gültigen Einträge gefunden.</div>';preview.style.display="block";return;}
+    var existing=S.users.map(function(u){return u.email.toLowerCase();});
+    var tbl=ce("table",{cls:"data-table",style:"margin-bottom:.75rem"});
+    var th=ce("thead"),tr0=ce("tr");
+    ["Name","E-Mail","Stimmlage","Status"].forEach(function(h){tr0.appendChild(ce("th",{text:h}));});
+    th.appendChild(tr0);tbl.appendChild(th);
+    var tb=ce("tbody");
+    rows.forEach(function(r){
+      var isNew=existing.indexOf(r.email.toLowerCase())===-1;
+      var tr=ce("tr");
+      tr.appendChild(ce("td",{text:r.name}));
+      tr.appendChild(ce("td",{text:r.email}));
+      tr.appendChild(ce("td",{text:r.voice}));
+      tr.appendChild(ce("td",{},[ce("span",{cls:"pill "+(isNew?"pill-yes":"pill-maybe"),text:isNew?"Neu":"Überschreiben"})]));
+      tb.appendChild(tr);
+    });
+    tbl.appendChild(tb);
+    preview.innerHTML="";
+    preview.appendChild(ce("div",{style:"font-size:13px;font-weight:500;margin-bottom:.5rem",text:rows.length+" Einträge gefunden"}));
+    preview.appendChild(tbl);
+    preview.style.display="block";
+    ge("csv-import-btn").style.display="inline-flex";
+  };
+  reader.readAsText(file);
+}
+
+function executeCsvImport(btn){
+  var rows=window._csvRows;
+  if(!rows||rows.length===0){toast("Keine Daten");return;}
+  btn.disabled=true;btn.textContent="Importiere…";
+  var pw="Constaphonix_2026!";
+  var promises=rows.map(function(r){
+    return apiPost("/users.php",{name:r.name,email:r.email,password:pw,voice:r.voice,role:"member",upsert:true});
+  });
+  Promise.all(promises).then(function(){
+    return apiGet("/users.php");
+  }).then(function(users){
+    S.users=users;
+    toast(rows.length+" Mitglieder importiert ✓");
+    closeModal();showPage("admin");
+  }).catch(function(e){
+    toast("Fehler: "+e.message);
+    btn.disabled=false;btn.textContent="Importieren";
+  });
+}
+function deleteUser(u){
+  if(!confirm("Mitglied \""+u.name+"\" wirklich unwiderruflich löschen?\n\nAlle Daten dieses Mitglieds werden gelöscht."))return;
+  apiDel("/users.php?id="+u.id).then(function(){
+    S.users=S.users.filter(function(x){return x.id!==u.id;});
+    toast("Mitglied gelöscht");showPage("admin");
+  }).catch(function(e){toast("Fehler: "+e.message);});
+}
+function toggleActive(u){apiPut("/users.php",{id:u.id,active:!u.active}).then(function(){u.active=!u.active;toast("Status aktualisiert");showPage("admin");}).catch(function(e){toast("Fehler: "+e.message);});}
+function toggleRole(u){var nr=u.role==="admin"?"member":"admin";apiPut("/users.php",{id:u.id,role:nr}).then(function(){u.role=nr;toast("Rolle ge\u00e4ndert");showPage("admin");}).catch(function(e){toast("Fehler: "+e.message);});}
+function openUserModal(){
+  var vt=voiceTypes();
+  var overlay=ce("div",{cls:"modal-overlay"});overlay.addEventListener("click",function(e){if(e.target===overlay)closeModal();});
+  var modal=ce("div",{cls:"modal"});
+  var mhd=ce("div",{cls:"modal-hd"});mhd.appendChild(ce("div",{cls:"modal-title",text:"Mitglied hinzuf\u00fcgen"}));
+  var mc=ce("button",{cls:"modal-close",text:"\u00d7"});mc.addEventListener("click",closeModal);mhd.appendChild(mc);modal.appendChild(mhd);
+  var g1=ce("div",{cls:"form-grid"});g1.appendChild(mkField("uf-name","Name *","input",null,""));g1.appendChild(mkField("uf-email","E-Mail *","input","email",""));modal.appendChild(g1);
+  var g2=ce("div",{cls:"form-grid"});g2.appendChild(mkField("uf-pw","Passwort *","input","password",""));
+  var vs=ce("div",{cls:"form-field"});vs.appendChild(ce("label",{text:"Stimmlage"}));
+  var vsel=ce("select",{id:"uf-voice"});vt.forEach(function(v){vsel.appendChild(ce("option",{value:v,text:v}));});vs.appendChild(vsel);g2.appendChild(vs);modal.appendChild(g2);
+  var g3=ce("div",{cls:"form-grid single"});var rs=ce("div",{cls:"form-field"});rs.appendChild(ce("label",{text:"Rolle"}));
+  var rsel=ce("select",{id:"uf-role"});[{v:"member",l:"Mitglied"},{v:"admin",l:"Admin"}].forEach(function(r){rsel.appendChild(ce("option",{value:r.v,text:r.l}));});rs.appendChild(rsel);g3.appendChild(rs);modal.appendChild(g3);
+  var mf=ce("div",{cls:"modal-footer"});var ab=ce("button",{cls:"btn",text:"Abbrechen"});ab.addEventListener("click",closeModal);mf.appendChild(ab);
+  var sb=ce("button",{cls:"btn btn-red",text:"Speichern"});sb.addEventListener("click",function(){saveUser(sb);});mf.appendChild(sb);
+  modal.appendChild(mf);overlay.appendChild(modal);ge("modal-container").innerHTML="";ge("modal-container").appendChild(overlay);
+}
+function saveUser(btn){
+  var name=ge("uf-name").value,email=ge("uf-email").value,pw=ge("uf-pw").value;
+  if(!name||!email||!pw){toast("Name, E-Mail und Passwort erforderlich");return;}
+  btn.disabled=true;btn.textContent="Speichern\u2026";
+  apiPost("/users.php",{name:name,email:email,password:pw,role:ge("uf-role").value,voice:ge("uf-voice").value})
+  .then(function(res){S.users.push({id:res.id,name:name,email:email,role:ge("uf-role").value,voice:ge("uf-voice").value,active:true,joined:new Date().toISOString().split("T")[0]});toast("Mitglied hinzugef\u00fcgt \u2713");closeModal();showPage("admin");})
+  .catch(function(e){toast("Fehler: "+e.message);btn.disabled=false;btn.textContent="Speichern";});
+}
+
+// ── PROFIL ──
+function buildProfil(){
+  var u=S.user;for(var i=0;i<S.users.length;i++){if(S.users[i].id===S.user.id){u=S.users[i];break;}}
+  var vt=voiceTypes();
+  var page=ce("div",{cls:"page"});page.appendChild(ce("div",{cls:"page-title",text:"Mein Profil"}));
+  var card=ce("div",{cls:"card"});
+  var top=ce("div",{style:"display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:8px"});
+  var ul=ce("div",{style:"display:flex;align-items:center;gap:14px"});
+  ul.appendChild(ce("div",{style:"width:54px;height:54px;border-radius:50%;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:600;font-family:var(--serif)",text:ini(u.name)}));
+  var ud=ce("div");ud.appendChild(ce("div",{style:"font-weight:600;font-size:17px;font-family:var(--serif)",text:u.name}));ud.appendChild(ce("div",{style:"font-size:13px;color:var(--muted)",text:u.email}));ul.appendChild(ud);top.appendChild(ul);
+  var eb=ce("button",{cls:"btn btn-sm",text:"\u270F\uFE0F Bearbeiten"});eb.addEventListener("click",openEditProfil);top.appendChild(eb);card.appendChild(top);
+  var pg=ce("div",{cls:"profile-grid"});
+  [{l:"Stimmlage",v:vbadge(u.voice)},{l:"Rolle",v:ce("span",{text:u.role==="admin"?"Administrator":"Mitglied"})},{l:"E-Mail",v:ce("span",{text:u.email})},{l:"Mitglied seit",v:ce("span",{text:u.joined||"\u2013"})}].forEach(function(f){
+    var d=ce("div");d.appendChild(ce("div",{cls:"profile-label",text:f.l}));var pv=ce("div",{cls:"profile-value"});pv.appendChild(f.v);d.appendChild(pv);pg.appendChild(d);
+  });
+  if(S.attendance&&S.attendance.pct!==null){var ad=ce("div");ad.appendChild(ce("div",{cls:"profile-label",text:"Anwesenheit"}));ad.appendChild(ce("div",{cls:"profile-value",html:"<span style='color:var(--red);font-weight:600'>"+S.attendance.pct+"%</span> <span style='font-size:12px;color:var(--muted)'>"+S.attendance.attended+" von "+S.attendance.total_past+" Proben</span>"}));pg.appendChild(ad);}
+  card.appendChild(pg);page.appendChild(card);
+  var pwc=ce("div",{cls:"card"});var pwh=ce("div",{cls:"section-hd"});pwh.appendChild(ce("h2",{text:"Passwort \u00e4ndern"}));
+  var pwb=ce("button",{cls:"btn btn-sm",text:"\uD83D\uDD12 \u00c4ndern"});pwb.addEventListener("click",openPwModal);pwh.appendChild(pwb);pwc.appendChild(pwh);page.appendChild(pwc);
+  page.appendChild(ce("div",{id:"profil-ph"}));return page;
+}
+function openEditProfil(){
+  var u=S.user;for(var i=0;i<S.users.length;i++){if(S.users[i].id===S.user.id){u=S.users[i];break;}}
+  var vt=voiceTypes();
+  var overlay=ce("div",{cls:"modal-overlay"});overlay.addEventListener("click",function(e){if(e.target===overlay)closeModal();});
+  var modal=ce("div",{cls:"modal"});
+  var mhd=ce("div",{cls:"modal-hd"});mhd.appendChild(ce("div",{cls:"modal-title",text:"Profil bearbeiten"}));
+  var mc=ce("button",{cls:"modal-close",text:"\u00d7"});mc.addEventListener("click",closeModal);mhd.appendChild(mc);modal.appendChild(mhd);
+  var g=ce("div",{cls:"form-grid"});g.appendChild(mkField("prf-name","Name","input",null,u.name));
+  var vs=ce("div",{cls:"form-field"});vs.appendChild(ce("label",{text:"Stimmlage"}));
+  var vsel=ce("select",{id:"prf-voice"});vt.forEach(function(v){var o=ce("option",{value:v,text:v});if(v===u.voice)o.selected=true;vsel.appendChild(o);});vs.appendChild(vsel);g.appendChild(vs);modal.appendChild(g);
+  var mf=ce("div",{cls:"modal-footer"});var ab=ce("button",{cls:"btn",text:"Abbrechen"});ab.addEventListener("click",closeModal);mf.appendChild(ab);
+  var sb=ce("button",{cls:"btn btn-red",text:"Speichern"});sb.addEventListener("click",function(){saveProfil(sb);});mf.appendChild(sb);
+  modal.appendChild(mf);overlay.appendChild(modal);ge("modal-container").innerHTML="";ge("modal-container").appendChild(overlay);
+}
+function saveProfil(btn){
+  var name=ge("prf-name").value,voice=ge("prf-voice").value;btn.disabled=true;
+  apiPut("/users.php",{id:S.user.id,name:name,voice:voice}).then(function(){
+    S.user.name=name;S.user.voice=voice;for(var i=0;i<S.users.length;i++){if(S.users[i].id===S.user.id){S.users[i].name=name;S.users[i].voice=voice;break;}}
+    ge("avatar-btn").textContent=ini(name);toast("Profil aktualisiert \u2713");closeModal();showPage("profil");
+  }).catch(function(e){toast("Fehler: "+e.message);btn.disabled=false;});
+}
+function openPwModal(){
+  var overlay=ce("div",{cls:"modal-overlay"});overlay.addEventListener("click",function(e){if(e.target===overlay)closeModal();});
+  var modal=ce("div",{cls:"modal"});
+  var mhd=ce("div",{cls:"modal-hd"});mhd.appendChild(ce("div",{cls:"modal-title",text:"Passwort \u00e4ndern"}));
+  var mc=ce("button",{cls:"modal-close",text:"\u00d7"});mc.addEventListener("click",closeModal);mhd.appendChild(mc);modal.appendChild(mhd);
+  var g1=ce("div",{cls:"form-grid single"});g1.appendChild(mkField("pw1","Neues Passwort","input","password",""));modal.appendChild(g1);
+  var g2=ce("div",{cls:"form-grid single"});g2.appendChild(mkField("pw2","Passwort wiederholen","input","password",""));modal.appendChild(g2);
+  var mf=ce("div",{cls:"modal-footer"});var ab=ce("button",{cls:"btn",text:"Abbrechen"});ab.addEventListener("click",closeModal);mf.appendChild(ab);
+  var sb=ce("button",{cls:"btn btn-red",text:"Speichern"});sb.addEventListener("click",function(){savePw(sb);});mf.appendChild(sb);
+  modal.appendChild(mf);overlay.appendChild(modal);ge("modal-container").innerHTML="";ge("modal-container").appendChild(overlay);
+}
+function savePw(btn){
+  var p1=ge("pw1").value,p2=ge("pw2").value;if(p1!==p2){toast("Passw\u00f6rter stimmen nicht \u00fcberein");return;}if(p1.length<6){toast("Mindestens 6 Zeichen");return;}
+  btn.disabled=true;apiPut("/users.php",{id:S.user.id,password:p1}).then(function(){toast("Passwort ge\u00e4ndert \u2713");closeModal();}).catch(function(e){toast("Fehler: "+e.message);btn.disabled=false;});
+}
+</script>
+</body>
+</html>
