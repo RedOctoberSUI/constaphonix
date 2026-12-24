@@ -315,7 +315,7 @@ nav{background:#fff;border-bottom:1px solid var(--border);position:sticky;top:0;
 
 <div id="modal-container"></div>
 <div id="toast"></div>
-<div id="version-bar">Constaphonix &nbsp;&middot;&nbsp; CL v1.00.02</div>
+<div id="version-bar">Constaphonix &nbsp;&middot;&nbsp; CL v1.00.03</div>
 
 <script>
 "use strict";
@@ -687,6 +687,26 @@ function buildProben(){
     var tb=ce("button",{cls:"tab"+(tab===t.id?" active":""),text:t.label});
     tb.addEventListener("click",(function(tt){return function(){S.probenTab=tt;showPage("proben");};})(t.id)); tabs.appendChild(tb);
   }); page.appendChild(tabs);
+  if(tab==="ical"){
+    var tok=S.user.ical_token||"";
+    var allUrl=window.location.origin+"/api/ical.php?token=all";
+    var persUrl=window.location.origin+"/api/ical.php?token="+tok+"&personal=1";
+    var ic=ce("div",{cls:"card"});
+    ic.appendChild(ce("p",{style:"font-size:14px;color:var(--muted);line-height:1.6;margin-bottom:1.25rem",text:"Abonniere den Probenkalender direkt in deiner Kalender-App."}));
+    function mkIB(lbl,url){
+      var box=ce("div",{style:"margin-bottom:1rem"});
+      box.appendChild(ce("div",{style:"font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:5px",text:lbl}));
+      var row=ce("div",{cls:"ical-box"});
+      row.appendChild(ce("span",{cls:"ical-url",text:url}));
+      var cp=ce("button",{cls:"btn btn-sm",text:"Kopieren"});
+      cp.addEventListener("click",(function(u){return function(){if(navigator.clipboard)navigator.clipboard.writeText(u);toast("Link kopiert");};})(url));
+      row.appendChild(cp);box.appendChild(row);return box;
+    }
+    ic.appendChild(mkIB("Alle Proben",allUrl));
+    ic.appendChild(mkIB("Meine Proben (Zusagen & Vielleicht)",persUrl));
+    ic.appendChild(ce("p",{style:"font-size:12px;color:var(--muted);margin-top:.75rem;line-height:1.8",html:"<b>Google Calendar:</b> Einstellungen &rarr; Weitere Kalender &rarr; Per URL &nbsp;&nbsp;<b>Apple:</b> Ablage &rarr; Neues Kalenderabonnement &nbsp;&nbsp;<b>Outlook:</b> Kalender hinzuf&uuml;gen &rarr; Aus dem Internet"}));
+    page.appendChild(ic);
+  }
   if(list.length===0&&tab!=="ical"&&tab!=="stimmen")page.appendChild(ce("div",{cls:"alert alert-info",text:"Keine Proben vorhanden."}));
   list.forEach(function(r){
     var card=ce("div",{cls:"card"});
@@ -772,26 +792,6 @@ function buildProben(){
     }
     page.appendChild(card);
   });
-  if(tab==="ical"){
-    var tok=S.user.ical_token||"";
-    var allUrl=window.location.origin+"/api/ical.php?token=all";
-    var persUrl=window.location.origin+"/api/ical.php?token="+tok+"&personal=1";
-    var ic=ce("div",{cls:"card"});
-    ic.appendChild(ce("p",{style:"font-size:14px;color:var(--muted);line-height:1.6;margin-bottom:1.25rem",text:"Abonniere den Probenkalender direkt in deiner Kalender-App."}));
-    function mkIB(lbl,url){
-      var box=ce("div",{style:"margin-bottom:1rem"});
-      box.appendChild(ce("div",{style:"font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:5px",text:lbl}));
-      var row=ce("div",{cls:"ical-box"});
-      row.appendChild(ce("span",{cls:"ical-url",text:url}));
-      var cp=ce("button",{cls:"btn btn-sm",text:"Kopieren"});
-      cp.addEventListener("click",(function(u){return function(){if(navigator.clipboard)navigator.clipboard.writeText(u);toast("Link kopiert");};})(url));
-      row.appendChild(cp);box.appendChild(row);return box;
-    }
-    ic.appendChild(mkIB("Alle Proben",allUrl));
-    ic.appendChild(mkIB("Meine Proben (Zusagen & Vielleicht)",persUrl));
-    ic.appendChild(ce("p",{style:"font-size:12px;color:var(--muted);margin-top:.75rem;line-height:1.8",html:"<b>Google Calendar:</b> Einstellungen &rarr; Weitere Kalender &rarr; Per URL &nbsp;&nbsp;<b>Apple:</b> Ablage &rarr; Neues Kalenderabonnement &nbsp;&nbsp;<b>Outlook:</b> Kalender hinzuf&uuml;gen &rarr; Aus dem Internet"}));
-    page.appendChild(ic);
-  }
   if(tab==="stimmen"){
     var vt2=voiceTypes().filter(function(v){return v!=="Zusammen";});
     var activeUsers=S.users.filter(function(u){return u.active;});

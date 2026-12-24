@@ -6,3 +6,8 @@ Options -Indexes
     RewriteCond %{REQUEST_URI} !^/api/
     RewriteRule ^ index.html [L]
 </IfModule>
+
+# Deploy-Statusdatei nicht öffentlich ausliefern
+<FilesMatch "^\.ftp-deploy-sync-state\.json$">
+    Require all denied
+</FilesMatch>
