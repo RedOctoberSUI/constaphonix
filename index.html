@@ -324,7 +324,7 @@ nav{background:#fff;border-bottom:1px solid var(--border);position:sticky;top:0;
 
 <div id="modal-container"></div>
 <div id="toast"></div>
-<div id="version-bar">Constaphonix &nbsp;&middot;&nbsp; CL v1.00.06</div>
+<div id="version-bar">Constaphonix &nbsp;&middot;&nbsp; CL v1.00.07</div>
 
 <script>
 "use strict";
@@ -710,6 +710,7 @@ function buildProben(){
     var pbtns=ce("div",{style:"display:flex;gap:6px"});
     var nb=ce("button",{cls:"btn btn-red",text:"+ Neue Probe"});nb.addEventListener("click",function(){openProbeModal(null);});pbtns.appendChild(nb);
     var pcsvb=ce("button",{cls:"btn btn-sm",text:"CSV Import"});pcsvb.addEventListener("click",openProbeCsvImport);pbtns.appendChild(pcsvb);
+    var xlb=ce("button",{cls:"btn btn-sm",text:"Excel Export"});xlb.addEventListener("click",openExcelExport);pbtns.appendChild(xlb);
     hd.appendChild(pbtns);
   }
   page.appendChild(hd);
@@ -970,6 +971,177 @@ function parseProbeCsvPreview(file){
     ge("pcsv-import-btn").style.display="inline-flex";
   };
   reader.readAsText(file);
+}
+
+// ── EXCEL EXPORT ──
+function loadExcelJS(){
+  if(window.ExcelJS)return Promise.resolve();
+  return new Promise(function(res,rej){
+    var s=document.createElement("script");
+    s.src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js";
+    s.onload=res;s.onerror=function(){rej(new Error("Excel-Bibliothek konnte nicht geladen werden"));};
+    document.head.appendChild(s);
+  });
+}
+function openExcelExport(){
+  var years=[];
+  S.rehearsals.forEach(function(r){var y=r.date.slice(0,4);if(years.indexOf(y)===-1)years.push(y);});
+  if(years.length===0){toast("Keine Proben vorhanden");return;}
+  years.sort().reverse();
+  var today=new Date().toISOString().split("T")[0];
+  var nxt=S.rehearsals.filter(function(r){return r.date>=today;}).sort(function(a,b){return a.date.localeCompare(b.date);})[0];
+  var def=nxt?nxt.date.slice(0,4):years[0];
+  var overlay=ce("div",{cls:"modal-overlay"});overlay.addEventListener("click",function(e){if(e.target===overlay)closeModal();});
+  var modal=ce("div",{cls:"modal"});
+  var mhd=ce("div",{cls:"modal-hd"});mhd.appendChild(ce("div",{cls:"modal-title",text:"Excel Export"}));
+  var mc=ce("button",{cls:"modal-close",text:"\u00d7"});mc.addEventListener("click",closeModal);mhd.appendChild(mc);modal.appendChild(mhd);
+  modal.appendChild(ce("p",{style:"font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:1rem",text:"Anwesenheitsliste im Layout der Excel-Vorlage. Zusage = 1, Vielleicht = (1). Nur aktive Mitglieder, nach Stimmlage gruppiert."}));
+  var f=ce("div",{cls:"form-field"});f.appendChild(ce("label",{text:"Jahr"}));
+  var sel=ce("select",{id:"xl-year"});
+  years.forEach(function(y){var o=ce("option",{text:y});o.value=y;if(y===def)o.selected=true;sel.appendChild(o);});
+  f.appendChild(sel);modal.appendChild(f);
+  var mf=ce("div",{cls:"modal-footer"});
+  var ab=ce("button",{cls:"btn",text:"Abbrechen"});ab.addEventListener("click",closeModal);mf.appendChild(ab);
+  var eb=ce("button",{cls:"btn btn-red",text:"Exportieren"});
+  eb.addEventListener("click",function(){doExcelExport(ge("xl-year").value,eb);});mf.appendChild(eb);
+  modal.appendChild(mf);overlay.appendChild(modal);
+  ge("modal-container").innerHTML="";ge("modal-container").appendChild(overlay);
+}
+function doExcelExport(year,btn){
+  btn.disabled=true;btn.textContent="Erstelle\u2026";
+  loadExcelJS().then(function(){return buildExcel(year);}).then(function(){
+    toast("Excel exportiert \u2713");closeModal();
+  }).catch(function(e){
+    toast("Fehler: "+e.message);btn.disabled=false;btn.textContent="Exportieren";
+  });
+}
+function buildExcel(year){
+  var rehs=S.rehearsals.filter(function(r){return r.date.slice(0,4)===String(year);}).sort(function(a,b){return a.date.localeCompare(b.date)||(a.time||"").localeCompare(b.time||"");});
+  if(rehs.length===0)throw new Error("Keine Proben im Jahr "+year);
+  var MONTHS=["Jan","Feb.","M\u00e4rz","April","Mai","Juni","Juli","Aug.","Sept.","Okt.","Nov.","Dez."];
+  var MCOL=["FFFF00","00B0F0","C6E0B4","E4A6E4","FFFF00","C6E0B4","FFFF00","E2EFDA","DDEBF7","C6E0B4","FFFF00","DDEBF7"];
+  var GROUPS=[{v:"Bass",label:"Bass",color:"9DC3E6"},{v:"Bariton",label:"Bari",color:"92D050"},{v:"Unterer Tenor",label:"u.T.",color:"FFFF00"},{v:"Oberer Tenor",label:"o.T.",color:"FFC000"}];
+  var EVENT_ABBR={"Hauptbott":"HB","Sonntagsjagdessen":"Su-Ja","Martinimahl":"Martini"};
+  var SONGS=[["Const Hymne","Dis"],["Doo Run Run","C"],["Min Papa","F"],["Berge & Tal","B"],["Happy B'day","G"],["Bambele lah","Cis"]];
+  var FONT="Aptos Narrow";
+  var thin={style:"thin",color:{argb:"FF000000"}};
+  var BORDER={top:thin,left:thin,bottom:thin,right:thin};
+  function argb(h){return "FF"+h;}
+  function fill(c,h){c.fill={type:"pattern",pattern:"solid",fgColor:{argb:argb(h)}};}
+
+  // Mitglieder gruppieren
+  var active=S.users.filter(function(u){return u.active;}).map(function(u){
+    var n=String(u.name||"").trim(),i=n.indexOf(" ");
+    return {id:u.id,voice:u.voice,first:i<0?n:n.slice(0,i),last:i<0?"":n.slice(i+1).trim()};
+  });
+  function sortM(a,b){return a.last.localeCompare(b.last,"de")||a.first.localeCompare(b.first,"de");}
+  var known=GROUPS.map(function(g){return g.v;});
+  var groups=GROUPS.map(function(g){return {label:g.label,color:g.color,members:active.filter(function(m){return m.voice===g.v;}).sort(sortM)};});
+  var others={};
+  active.forEach(function(m){if(m.voice&&known.indexOf(m.voice)===-1&&m.voice!=="Zusammen"){(others[m.voice]=others[m.voice]||[]).push(m);}});
+  Object.keys(others).forEach(function(v){groups.push({label:v,color:"D9D9D9",members:others[v].sort(sortM)});});
+  groups=groups.filter(function(g){return g.members.length>0;});
+
+  var wb=new ExcelJS.Workbook();
+  var stand=new Date().toLocaleDateString("de-CH",{day:"numeric",month:"short",year:"numeric"});
+  var ws=wb.addWorksheet("Tabelle1",{
+    pageSetup:{orientation:"landscape",paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:1},
+    views:[{state:"frozen",xSplit:4,ySplit:3}]
+  });
+  ws.headerFooter.oddHeader="&L&KFF0000Constaphonics&CStand: "+stand;
+  var FIRST=5,LAST=4+rehs.length;
+  function colL(n){return ws.getColumn(n).letter;}
+  ws.getColumn(1).width=4.7;ws.getColumn(2).width=11.5;ws.getColumn(3).width=17;ws.getColumn(4).width=4.5;
+  for(var c=FIRST;c<=LAST;c++)ws.getColumn(c).width=5.5;
+  ws.getRow(1).height=25;
+
+  // Kopf
+  var a1=ws.getCell(1,1);a1.value="Constaphonics  "+year;a1.font={name:FONT,size:14,bold:true};a1.alignment={horizontal:"left",vertical:"middle"};
+  ws.getCell(1,4).value="Pr\u00e4";ws.getCell(2,4).value="senz";
+  [1,2].forEach(function(r){var c=ws.getCell(r,4);c.font={name:FONT,size:9};c.alignment={horizontal:"center",vertical:"middle"};});
+  var span={};
+  rehs.forEach(function(r,i){
+    var col=FIRST+i,m=parseInt(r.date.slice(5,7),10)-1,d=parseInt(r.date.slice(8,10),10);
+    (span[m]=span[m]||{from:col,to:col}).to=col;
+    var dc=ws.getCell(2,col);dc.value=d;dc.font={name:FONT,size:12,bold:true};dc.alignment={horizontal:"center",vertical:"middle"};fill(dc,MCOL[m]);
+    var isEvent=r.title.trim().toLowerCase()!=="probe";
+    var ec=ws.getCell(3,col);
+    if(isEvent){ec.value=EVENT_ABBR[r.title]||r.title.slice(0,6);ec.font={name:FONT,size:9};ec.alignment={horizontal:"center",vertical:"middle"};fill(ec,"F8CBAD");}
+    r._event=isEvent;
+  });
+  Object.keys(span).forEach(function(m){
+    var s=span[m];
+    for(var c=s.from;c<=s.to;c++)fill(ws.getCell(1,c),MCOL[m]);
+    if(s.to>s.from)ws.mergeCells(1,s.from,1,s.to);
+    var mc=ws.getCell(1,s.from);mc.value=MONTHS[m];mc.font={name:FONT,size:12,bold:true};mc.alignment={horizontal:"center",vertical:"middle"};
+  });
+
+  // Mitglieder
+  var row=4,nr=0,firstMember=4;
+  groups.forEach(function(g,gi){
+    if(gi>0)row++; // Leerzeile zwischen Gruppen
+    g.members.forEach(function(m){
+      nr++;
+      var cA=ws.getCell(row,1);cA.value=nr;cA.font={name:FONT,size:12};cA.alignment={horizontal:"left"};
+      var cB=ws.getCell(row,2);cB.value=m.first;cB.font={name:FONT,size:14};fill(cB,g.color);
+      var cC=ws.getCell(row,3);cC.value=m.last;cC.font={name:FONT,size:14,bold:true};fill(cC,g.color);
+      var cD=ws.getCell(row,4);cD.value={formula:"SUM("+colL(FIRST)+row+":"+colL(LAST)+row+")"};cD.font={name:FONT,size:12,color:{argb:"FF92D050"}};cD.alignment={horizontal:"center"};
+      rehs.forEach(function(r,i){
+        var st=(r.rsvp_map||{})[m.id];
+        var c=ws.getCell(row,FIRST+i);c.alignment={horizontal:"center"};c.font={name:FONT,size:12};
+        if(st==="yes")c.value=1;else if(st==="maybe")c.value="(1)";
+      });
+      row++;
+    });
+  });
+  var lastMember=row-1;
+  row++; // Leerzeile vor Summe
+  var sumRow=row;
+  var sh=ws.getCell(sumRow,4);
+  rehs.forEach(function(r,i){
+    var c=ws.getCell(sumRow,FIRST+i);
+    c.value={formula:"SUM("+colL(FIRST+i)+firstMember+":"+colL(FIRST+i)+(sumRow-1)+")"};
+    c.font={name:FONT,size:12,bold:true};c.alignment={horizontal:"center"};fill(c,"D9D9D9");
+  });
+
+  // Legende + Lieder
+  var legRow=sumRow+1;
+  var pos=FIRST;
+  GROUPS.forEach(function(g){
+    var to=Math.min(pos+2,LAST);if(pos>LAST)return;
+    for(var c=pos;c<=to;c++)fill(ws.getCell(legRow,c),g.color);
+    if(to>pos)ws.mergeCells(legRow,pos,legRow,to);
+    var lc=ws.getCell(legRow,pos);lc.value=g.label;lc.font={name:FONT,size:11};lc.alignment={horizontal:"center"};
+    pos=to+1;
+  });
+  var songStart=legRow+1;
+  SONGS.forEach(function(sg,i){
+    var a=ws.getCell(songStart+i,1);a.value=sg[0];a.font={name:FONT,size:11};
+    var c=ws.getCell(songStart+i,3);c.value=sg[1];c.font={name:FONT,size:11};
+  });
+  var endRow=songStart+SONGS.length;
+
+  // Event-Spalten orange (Mitglieds- und Leerzeilen)
+  rehs.forEach(function(r,i){if(r._event)for(var rr=4;rr<=sumRow-1;rr++)fill(ws.getCell(rr,FIRST+i),"FFC000");});
+
+  // Rahmen
+  for(var rr=1;rr<=endRow;rr++)for(var cc=1;cc<=LAST;cc++)ws.getCell(rr,cc).border=BORDER;
+  for(var r2=2;r2<=3;r2++)for(var c2=1;c2<=3;c2++)ws.getCell(r2,c2).border=BORDER;
+  // Titel und Liedernamen laufen ueber mehrere Zellen: keine Trennlinien dazwischen
+  var rowsFlow=[1].concat(SONGS.map(function(x,i){return songStart+i;}));
+  rowsFlow.forEach(function(fr){
+    ws.getCell(fr,1).border={top:thin,left:thin,bottom:thin};
+    ws.getCell(fr,2).border={top:thin,bottom:thin};
+    if(fr===1)ws.getCell(fr,3).border={top:thin,bottom:thin,right:thin};
+  });
+
+  return wb.xlsx.writeBuffer().then(function(buf){
+    var blob=new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+    var a=document.createElement("a");a.href=URL.createObjectURL(blob);
+    a.download="Constaphonics_"+year+"_Anwesenheit.xlsx";
+    document.body.appendChild(a);a.click();document.body.removeChild(a);
+    setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+  });
 }
 
 function parseCsvLine(line){
