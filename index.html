@@ -324,7 +324,7 @@ nav{background:#fff;border-bottom:1px solid var(--border);position:sticky;top:0;
 
 <div id="modal-container"></div>
 <div id="toast"></div>
-<div id="version-bar">Constaphonix &nbsp;&middot;&nbsp; CL v1.00.04</div>
+<div id="version-bar">Constaphonix &nbsp;&middot;&nbsp; CL v1.00.05</div>
 
 <script>
 "use strict";
@@ -854,7 +854,28 @@ function buildProben(){
   }
   page.appendChild(ce("div",{id:"probe-modal"}));return page;
 }
+function rsvpWithin24h(r){
+  if(!r||!r.date)return false;
+  var t=(r.time||"19:30").slice(0,5);
+  var start=new Date(r.date+"T"+t+":00");
+  return start.getTime()-Date.now()<24*3600*1000;
+}
+function showLateCancelModal(){
+  var overlay=ce("div",{cls:"modal-overlay"});
+  var modal=ce("div",{cls:"modal"});
+  modal.appendChild(ce("p",{style:"font-size:15px;line-height:1.6;margin:.25rem 0 1.25rem",text:"Kurzfristig und spontaner Mensch: Bitte melde Dich beim Hochgeachteten Herr Oberchorleiter Telefonisch ab."}));
+  var mf=ce("div",{cls:"modal-footer"});
+  var ok=ce("button",{cls:"btn btn-red",text:"OK, das mache ich nat\u00fcrlich. Ich bin ja anst\u00e4ndig."});
+  ok.addEventListener("click",closeModal);mf.appendChild(ok);
+  modal.appendChild(mf);overlay.appendChild(modal);
+  ge("modal-container").innerHTML="";ge("modal-container").appendChild(overlay);
+}
 function doSetRsvp(rid,status){
+  var rr=S.rehearsals.filter(function(x){return x.id===rid;})[0];
+  S.rsvpPrev=S.rsvpPrev||{};
+  var prev=S.rsvpPrev[rid]||(rr&&rr.my_rsvp)||"";
+  if(status==="")S.rsvpPrev[rid]=(rr&&rr.my_rsvp)||S.rsvpPrev[rid]||"";
+  var late=(status==="maybe"||status==="no")&&prev==="yes"&&rsvpWithin24h(rr);
   apiPost("/rehearsals.php",{rsvp:status,rehearsal_id:rid}).then(function(){
     // Reload fresh data from server so participant list updates
     return apiGet("/rehearsals.php").then(function(data){
@@ -864,6 +885,8 @@ function doSetRsvp(rid,status){
   }).then(function(){
     toast({yes:"Zusage gespeichert",maybe:"R\u00fcckmeldung gespeichert",no:"Absage gespeichert","":"Antwort zur\u00fcckgezogen"}[status]||"OK");
     showPage("proben");
+    if(status!=="")delete S.rsvpPrev[rid];
+    if(late)showLateCancelModal();
   }).catch(function(e){toast("Fehler: "+e.message);});
 }
 function delProbe(id){if(!confirm("Probe l\u00f6schen?"))return;apiDel("/rehearsals.php?id="+id).then(function(){S.rehearsals=S.rehearsals.filter(function(r){return r.id!==id;});toast("Gel\u00f6scht");showPage("proben");}).catch(function(e){toast("Fehler: "+e.message);});}
