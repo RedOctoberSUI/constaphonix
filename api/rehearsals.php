@@ -51,12 +51,12 @@ if($method==='GET'){
     }
 
     // Attendance
-    $past=(int)db()->query("SELECT COUNT(*) as c FROM rehearsals WHERE date < CURDATE()")->fetch()['c'];
-    $att=db()->prepare("SELECT COUNT(*) as c FROM rsvp WHERE user_id=? AND status='yes'");
+    $total=(int)db()->query("SELECT COUNT(*) as c FROM rehearsals")->fetch()['c'];
+    $att=db()->prepare("SELECT COUNT(*) as c FROM rsvp rv JOIN rehearsals r ON r.id=rv.rehearsal_id WHERE rv.user_id=? AND rv.status='yes'");
     $att->execute([$me['id']]); $attended=(int)$att->fetch()['c'];
-    $pct=$past>0?round($attended/$past*100):null;
+    $pct=$total>0?round($attended/$total*100):null;
 
-    json_response(['rehearsals'=>$proben,'attendance'=>['total_past'=>$past,'attended'=>$attended,'pct'=>$pct]]);
+    json_response(['rehearsals'=>$proben,'attendance'=>['total'=>$total,'attended'=>$attended,'pct'=>$pct]]);
 }
 
 if($method==='POST'){

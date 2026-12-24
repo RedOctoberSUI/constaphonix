@@ -324,7 +324,7 @@ nav{background:#fff;border-bottom:1px solid var(--border);position:sticky;top:0;
 
 <div id="modal-container"></div>
 <div id="toast"></div>
-<div id="version-bar">Constaphonix &nbsp;&middot;&nbsp; CL v1.00.05</div>
+<div id="version-bar">Constaphonix &nbsp;&middot;&nbsp; CL v1.00.06</div>
 
 <script>
 "use strict";
@@ -488,7 +488,7 @@ function buildDashboard(){
   var upcoming=S.rehearsals.filter(function(r){return r.date>=today;}).sort(function(a,b){return a.date.localeCompare(b.date);});
   var next=upcoming[0];
   var openCount=upcoming.filter(function(r){return !r.my_rsvp;}).length;
-  var cancelCount=S.rehearsals.filter(function(r){return r.my_rsvp==="no";}).length;
+  var cancelCount=upcoming.filter(function(r){return r.my_rsvp==="no";}).length;
   var pct=S.attendance?S.attendance.pct:null;
   var dateStr=new Date().toLocaleDateString("de-CH",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
   var page=ce("div",{cls:"page"});
@@ -506,9 +506,10 @@ function buildDashboard(){
   grid.appendChild(om);
   grid.appendChild(mkMetric(cancelCount,"Meine Absagen",cancelCount>0?"var(--d-txt)":null));
   var attCard=ce("div",{cls:"metric-card"});
-  var totalProben=S.rehearsals.length;
-  var zugesagt=S.rehearsals.filter(function(r){return r.my_rsvp==="yes";}).length;
-  attCard.appendChild(ce("div",{cls:"metric-val",style:"color:var(--red)",text:zugesagt+" / "+totalProben}));
+  var totalProben=upcoming.length;
+  var zugesagt=upcoming.filter(function(r){return r.my_rsvp==="yes";}).length;
+  var zPct=totalProben>0?" ("+Math.round(zugesagt/totalProben*100)+"%)":"";
+  attCard.appendChild(ce("div",{cls:"metric-val",style:"color:var(--red)",text:zugesagt+" / "+totalProben+zPct}));
   attCard.appendChild(ce("div",{cls:"metric-lbl",text:"Proben zugesagt"}));
   grid.appendChild(attCard); page.appendChild(grid);
 
@@ -599,7 +600,7 @@ function buildHilfe(){
 
     h2("2. Übersicht (Dashboard)");
     p("Das Dashboard zeigt auf einen Blick:");
-    ul(["<strong>Kommende Proben</strong> — Anzahl ausstehender Proben","<strong>Offene Rückmeldungen</strong> — Proben ohne Antwort (klickbar)","<strong>Proben zugesagt</strong> — deine Zusagen über alle Proben","<strong>Nächste Probe</strong> — Datum, Zeit und Ort","Neueste Aufnahmen und Liedtexte"]);
+    ul(["<strong>Kommende Proben</strong> — Anzahl ausstehender Proben","<strong>Offene Rückmeldungen</strong> — Proben ohne Antwort (klickbar)","<strong>Proben zugesagt</strong> — deine Zusagen für die kommenden Proben, mit Prozentwert","<strong>Nächste Probe</strong> — Datum, Zeit und Ort","Neueste Aufnahmen und Liedtexte"]);
 
     h2("3. Proben");
     h3("Rückmeldung geben");
@@ -1657,7 +1658,7 @@ function buildProfil(){
   [{l:"Stimmlage",v:vbadge(u.voice)},{l:"Rolle",v:ce("span",{text:u.role==="admin"?"Administrator":"Mitglied"})},{l:"E-Mail",v:ce("span",{text:u.email})},{l:"Mitglied seit",v:ce("span",{text:u.joined||"\u2013"})}].forEach(function(f){
     var d=ce("div");d.appendChild(ce("div",{cls:"profile-label",text:f.l}));var pv=ce("div",{cls:"profile-value"});pv.appendChild(f.v);d.appendChild(pv);pg.appendChild(d);
   });
-  if(S.attendance&&S.attendance.pct!==null){var ad=ce("div");ad.appendChild(ce("div",{cls:"profile-label",text:"Anwesenheit"}));ad.appendChild(ce("div",{cls:"profile-value",html:"<span style='color:var(--red);font-weight:600'>"+S.attendance.pct+"%</span> <span style='font-size:12px;color:var(--muted)'>"+S.attendance.attended+" von "+S.attendance.total_past+" Proben</span>"}));pg.appendChild(ad);}
+  if(S.attendance&&S.attendance.pct!==null){var ad=ce("div");ad.appendChild(ce("div",{cls:"profile-label",text:"Anwesenheit"}));ad.appendChild(ce("div",{cls:"profile-value",html:"<span style='color:var(--red);font-weight:600'>"+S.attendance.pct+"%</span> <span style='font-size:12px;color:var(--muted)'>"+S.attendance.attended+" von "+(S.attendance.total||0)+" Proben</span>"}));pg.appendChild(ad);}
   card.appendChild(pg);page.appendChild(card);
   var pwc=ce("div",{cls:"card"});var pwh=ce("div",{cls:"section-hd"});pwh.appendChild(ce("h2",{text:"Passwort \u00e4ndern"}));
   var pwb=ce("button",{cls:"btn btn-sm",text:"\uD83D\uDD12 \u00c4ndern"});pwb.addEventListener("click",openPwModal);pwh.appendChild(pwb);pwc.appendChild(pwh);page.appendChild(pwc);
