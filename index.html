@@ -70,6 +70,14 @@ nav{background:#fff;border-bottom:1px solid var(--border);position:sticky;top:0;
 .badge{display:inline-flex;align-items:center;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:500}
 .badge-admin{background:var(--red-lt);color:var(--red)}
 .badge-member{background:var(--parch);color:var(--muted)}
+.view-switch{display:inline-flex;align-items:center;gap:7px;border:none;background:none;font-family:var(--sans);font-size:12px;color:var(--muted);cursor:pointer;padding:4px 2px}
+.vs-track{position:relative;width:30px;height:16px;border-radius:10px;background:var(--red);transition:background .15s}
+.vs-knob{position:absolute;top:2px;left:16px;width:12px;height:12px;border-radius:50%;background:#fff;transition:left .15s}
+.view-switch.user .vs-track{background:#b9b3aa}
+.view-switch.user .vs-knob{left:2px}
+.mob-view{padding:12px 1.5rem;border-bottom:1px solid var(--border)}
+.year-group{margin-bottom:.75rem}
+.year-group>summary{cursor:pointer;font-family:var(--serif);font-size:18px;font-weight:600;color:var(--red);padding:8px 2px;margin-bottom:6px}
 .avatar-btn{width:34px;height:34px;border-radius:50%;background:var(--red);color:#fff;border:none;cursor:pointer;font-size:12px;font-weight:600;font-family:var(--sans)}
 
 /* PAGE */
@@ -303,6 +311,7 @@ nav{background:#fff;border-bottom:1px solid var(--border);position:sticky;top:0;
       </div>
       <div class="nav-links" id="nav-links"></div>
       <div class="nav-right">
+        <span id="view-switch-wrap"></span>
         <span class="badge" id="nav-badge"></span>
         <button class="avatar-btn" id="avatar-btn"></button>
       </div>
@@ -315,7 +324,7 @@ nav{background:#fff;border-bottom:1px solid var(--border);position:sticky;top:0;
 
 <div id="modal-container"></div>
 <div id="toast"></div>
-<div id="version-bar">Constaphonix &nbsp;&middot;&nbsp; CL v1.00.03</div>
+<div id="version-bar">Constaphonix &nbsp;&middot;&nbsp; CL v1.00.04</div>
 
 <script>
 "use strict";
@@ -414,11 +423,31 @@ function doLogout(){
   S.user=null;hide("app");show("splash");
 }
 
+function isAdm(){return !!S.user&&S.user.role==="admin"&&S.viewAs!=="user";}
+function buildViewSwitch(){
+  var b=ce("button",{cls:"view-switch"+(S.viewAs==="user"?" user":""),title:"Zwischen Admin- und User-Ansicht wechseln"});
+  b.setAttribute("role","switch");b.setAttribute("aria-checked",S.viewAs==="user"?"false":"true");
+  b.appendChild(ce("span",{cls:"vs-track"},[ce("span",{cls:"vs-knob"})]));
+  b.appendChild(ce("span",{cls:"vs-label",text:S.viewAs==="user"?"User-Ansicht":"Admin-Ansicht"}));
+  b.addEventListener("click",toggleView);
+  return b;
+}
+function toggleView(){
+  S.viewAs=S.viewAs==="user"?"admin":"user";
+  updateViewUI();
+  if(S.page==="admin"&&!isAdm())showPage("dashboard");else showPage(S.page);
+}
+function updateViewUI(){
+  var nb=ge("nav-badge");nb.textContent=isAdm()?"Admin":"Mitglied";
+  nb.className="badge "+(isAdm()?"badge-admin":"badge-member");
+  var vs=ge("view-switch-wrap");
+  if(vs){vs.innerHTML="";if(S.user.role==="admin")vs.appendChild(buildViewSwitch());}
+  renderMobMenu();
+}
 function renderApp(){
   hide("loading");
   ge("nav-logo").addEventListener("click",function(){showPage("dashboard");});
-  var nb=ge("nav-badge");nb.textContent=S.user.role==="admin"?"Admin":"Mitglied";
-  nb.className="badge "+(S.user.role==="admin"?"badge-admin":"badge-member");
+  S.viewAs="admin";updateViewUI();
   ge("avatar-btn").textContent=ini(S.user.name);ge("avatar-btn").title="Abmelden";
   ge("avatar-btn").addEventListener("click",doLogout);
   show("app");ge("version-bar").style.display="";renderNav();showPage("dashboard");initHamburger();
@@ -435,7 +464,7 @@ var NAV=[
 ];
 function renderNav(){
   var nl=ge("nav-links");nl.innerHTML="";
-  NAV.filter(function(n){return !n.adminOnly||S.user.role==="admin";}).forEach(function(n){
+  NAV.filter(function(n){return !n.adminOnly||isAdm();}).forEach(function(n){
     var extraStyle=n.adminOnly?"color:var(--red);font-weight:500":"";
     var btn=ce("button",{cls:"nav-btn"+(S.page===n.id?" active":""),html:"<span>"+n.label+"</span>",style:extraStyle});
     btn.addEventListener("click",(function(id){return function(){showPage(id);};})(n.id));nl.appendChild(btn);
@@ -449,7 +478,7 @@ function showPage(id){
   else if(id==="songs")   c.appendChild(buildSongs());
   else if(id==="texte")   c.appendChild(buildTexte());
   else if(id==="profil")  c.appendChild(buildProfil());
-  else if(id==="admin"&&S.user.role==="admin")c.appendChild(buildAdmin());
+  else if(id==="admin"&&isAdm())c.appendChild(buildAdmin());
   else if(id==="hilfe")c.appendChild(buildHilfe());
 }
 
@@ -530,7 +559,7 @@ function fmtTime(t,t2){
 // ── HILFE ──
 function buildHilfe(){
   var page=ce("div",{cls:"page"});
-  var isAdmin=S.user.role==="admin";
+  var isAdmin=isAdm();
 
   // Tabs: User / Admin (admin only sees admin tab if admin)
   var tabId=S.hilfeTab||"user";
@@ -655,12 +684,13 @@ function closeMobMenu(){
 }
 function renderMobMenu(){
   var panel=ge("mob-panel");panel.innerHTML="";
-  NAV.filter(function(n){return !n.adminOnly||S.user.role==="admin";}).forEach(function(n){
+  NAV.filter(function(n){return !n.adminOnly||isAdm();}).forEach(function(n){
     var mobStyle=n.adminOnly?"color:var(--red);font-weight:500":"";
     var b=ce("button",{cls:"mob-btn"+(S.page===n.id?" active":""),text:n.label,style:mobStyle});
     b.addEventListener("click",(function(id){return function(){closeMobMenu();showPage(id);};})(n.id));
     panel.appendChild(b);
   });
+  if(S.user.role==="admin"){var mv=ce("div",{cls:"mob-view"});mv.appendChild(buildViewSwitch());panel.appendChild(mv);}
   var sep=ce("div",{style:"height:8px;background:var(--cream)"});panel.appendChild(sep);
   var lb=ce("button",{cls:"mob-btn mob-logout",text:"Abmelden"});
   lb.addEventListener("click",function(){closeMobMenu();doLogout();});
@@ -670,12 +700,12 @@ function renderMobMenu(){
 function buildProben(){
   var tab=S.probenTab;
   var today=new Date().toISOString().split("T")[0];
-  var list=S.rehearsals.filter(function(r){return tab==="upcoming"?r.date>=today:r.date<today;})
+  var list=(tab!=="upcoming"&&tab!=="past")?[]:S.rehearsals.filter(function(r){return tab==="upcoming"?r.date>=today:r.date<today;})
     .sort(function(a,b){return(tab==="upcoming"?1:-1)*a.date.localeCompare(b.date);});
   var page=ce("div",{cls:"page"});
   var hd=ce("div",{cls:"page-hd"});
   var hdl=ce("div"); hdl.appendChild(ce("div",{cls:"page-title",text:"Proben"})); hdl.appendChild(ce("div",{cls:"page-sub",text:"Zu- und Absagen verwalten"})); hd.appendChild(hdl);
-  if(S.user.role==="admin"){
+  if(isAdm()){
     var pbtns=ce("div",{style:"display:flex;gap:6px"});
     var nb=ce("button",{cls:"btn btn-red",text:"+ Neue Probe"});nb.addEventListener("click",function(){openProbeModal(null);});pbtns.appendChild(nb);
     var pcsvb=ce("button",{cls:"btn btn-sm",text:"CSV Import"});pcsvb.addEventListener("click",openProbeCsvImport);pbtns.appendChild(pcsvb);
@@ -708,6 +738,19 @@ function buildProben(){
     page.appendChild(ic);
   }
   if(list.length===0&&tab!=="ical"&&tab!=="stimmen")page.appendChild(ce("div",{cls:"alert alert-info",text:"Keine Proben vorhanden."}));
+  var yearBox={},yearCount={};
+  list.forEach(function(r){var y=r.date.slice(0,4);yearCount[y]=(yearCount[y]||0)+1;});
+  var newestYear=list.length?list[0].date.slice(0,4):"";
+  function cardParent(r){
+    if(tab!=="past")return page;
+    var y=r.date.slice(0,4);
+    if(!yearBox[y]){
+      var d=ce("details",{cls:"year-group"});if(y===newestYear)d.open=true;
+      d.appendChild(ce("summary",{text:y+" ("+yearCount[y]+(yearCount[y]===1?" Probe":" Proben")+")"}));
+      page.appendChild(d);yearBox[y]=d;
+    }
+    return yearBox[y];
+  }
   list.forEach(function(r){
     var card=ce("div",{cls:"card"});
     var top=ce("div",{style:"display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;flex-wrap:wrap"});
@@ -717,7 +760,7 @@ function buildProben(){
     info.appendChild(ce("div",{cls:"reh-meta",text:"\uD83D\uDCC5 "+fmt(r.date)+(ts?" \u00b7 "+ts:"")}));
     if(r.location)info.appendChild(ce("div",{cls:"reh-meta",text:"\uD83D\uDCCD "+r.location}));
     top.appendChild(info);
-    if(S.user.role==="admin"){
+    if(isAdm()){
       var ac=ce("div",{style:"display:flex;flex-direction:column;gap:6px;align-items:flex-end"});
       var counts=ce("div",{style:"display:flex;gap:4px"});
       counts.appendChild(ce("span",{cls:"pill pill-yes",text:"\u2713 "+r.count_yes}));
@@ -778,7 +821,7 @@ function buildProben(){
       }
       card.appendChild(rg);
     }
-    if(r.rsvp_map&&Object.keys(r.rsvp_map).length>0){
+    if(isAdm()&&r.rsvp_map&&Object.keys(r.rsvp_map).length>0){
       var det=ce("details",{style:"margin-top:10px"});det.appendChild(ce("summary",{style:"font-size:12px;color:var(--muted);cursor:pointer",text:"Teilnehmerliste anzeigen"}));
       var tbl=ce("table",{cls:"data-table",style:"margin-top:8px"});
       var thead=ce("thead"),tr0=ce("tr");["Name","Stimme","Antwort"].forEach(function(h){tr0.appendChild(ce("th",{text:h}));});thead.appendChild(tr0);tbl.appendChild(thead);
@@ -790,7 +833,7 @@ function buildProben(){
       });
       tbl.appendChild(tbody);det.appendChild(tbl);card.appendChild(det);
     }
-    page.appendChild(card);
+    cardParent(r).appendChild(card);
   });
   if(tab==="stimmen"){
     var vt2=voiceTypes().filter(function(v){return v!=="Zusammen";});
@@ -867,7 +910,7 @@ function parseProbeCsvPreview(file){
     if(lines[0]&&(lines[0].toLowerCase().indexOf("titel")>-1||lines[0].toLowerCase().indexOf("datum")>-1)) start=1;
     var rows=[];
     for(var i=start;i<lines.length;i++){
-      var parts=lines[i].split(",");
+      var parts=parseCsvLine(lines[i]);
       if(parts.length<2) continue;
       var title=(parts[0]||"").trim();
       var date=(parts[1]||"").trim();
@@ -905,23 +948,29 @@ function parseProbeCsvPreview(file){
   reader.readAsText(file);
 }
 
+function parseCsvLine(line){
+  var out=[],cur="",q=false;
+  for(var i=0;i<line.length;i++){
+    var c=line.charAt(i);
+    if(q){
+      if(c==='"'){if(line.charAt(i+1)==='"'){cur+='"';i++;}else q=false;}
+      else cur+=c;
+    }else if(c==='"')q=true;
+    else if(c===","){out.push(cur);cur="";}
+    else cur+=c;
+  }
+  out.push(cur);return out;
+}
 function executeProbeCsvImport(btn){
   var rows=window._probeCsvRows;
   if(!rows||rows.length===0){toast("Keine Daten");return;}
   btn.disabled=true;btn.textContent="Importiere…";
-  var promises=rows.map(function(r){
-    // Check if exists (same title + date)
-    var existing=S.rehearsals.filter(function(x){return x.title.toLowerCase()===r.title.toLowerCase()&&x.date===r.date;});
-    if(existing.length>0){
-      return apiPut("/rehearsals.php",Object.assign({id:existing[0].id},r));
-    }
-    return apiPost("/rehearsals.php",r);
-  });
-  Promise.all(promises).then(function(){
+  apiPost("/rehearsals.php",{import:rows}).then(function(res){
+    window._importRes=res;
     return apiGet("/rehearsals.php");
   }).then(function(data){
     S.rehearsals=data.rehearsals||data;
-    toast(rows.length+" Proben importiert ✓");
+    var rs=window._importRes||{};toast((rs.created||0)+" neu, "+(rs.updated||0)+" aktualisiert ✓");
     closeModal();showPage("proben");
   }).catch(function(e){
     toast("Fehler: "+e.message);
@@ -978,7 +1027,7 @@ function buildSongs(){
   });
   var page=ce("div",{cls:"page"});
   var hd=ce("div",{cls:"page-hd"});var hdl=ce("div");hdl.appendChild(ce("div",{cls:"page-title",text:"Aufnahmen"}));hdl.appendChild(ce("div",{cls:"page-sub",text:S.songs.length+" Aufnahmen"}));hd.appendChild(hdl);
-  if(S.user.role==="admin"){var ub=ce("button",{cls:"btn btn-red",text:"Aufnahme hochladen"});ub.addEventListener("click",openSongModal);hd.appendChild(ub);}
+  if(isAdm()){var ub=ce("button",{cls:"btn btn-red",text:"Aufnahme hochladen"});ub.addEventListener("click",openSongModal);hd.appendChild(ub);}
   page.appendChild(hd);
   if(lieder.length>0){
     var cr=ce("div",{cls:"chip-row"});
@@ -1023,7 +1072,7 @@ function buildSongs(){
     ac.appendChild(ai);
     var btns=ce("div",{style:"display:flex;gap:6px;flex-shrink:0"});
     if(s.downloadable&&s.stream_url){var dl=ce("a",{cls:"btn btn-sm",html:"Download",href:s.stream_url,download:""});btns.appendChild(dl);}
-    if(S.user.role==="admin"){var esb=ce("button",{cls:"btn btn-sm",text:"Bearbeiten"});esb.addEventListener("click",(function(ss){return function(){openSongEditModal(ss);};})(s));btns.appendChild(esb);var db=ce("button",{cls:"btn btn-sm btn-danger",text:"L\u00f6schen"});db.addEventListener("click",(function(id){return function(){delSong(id);};})(s.id));btns.appendChild(db);}
+    if(isAdm()){var esb=ce("button",{cls:"btn btn-sm",text:"Bearbeiten"});esb.addEventListener("click",(function(ss){return function(){openSongEditModal(ss);};})(s));btns.appendChild(esb);var db=ce("button",{cls:"btn btn-sm btn-danger",text:"L\u00f6schen"});db.addEventListener("click",(function(id){return function(){delSong(id);};})(s.id));btns.appendChild(db);}
     ac.appendChild(btns);page.appendChild(ac);
   });
   page.appendChild(ce("div",{id:"song-modal"}));return page;
@@ -1163,9 +1212,9 @@ function buildTexte(){
   var sel=null;for(var i=0;i<S.lyrics.length;i++){if(S.lyrics[i].id===S.selLyric){sel=S.lyrics[i];break;}}
   var page=ce("div",{cls:"page"});
   var hd=ce("div",{cls:"page-hd"});var hdl=ce("div");hdl.appendChild(ce("div",{cls:"page-title",text:"Liedtexte"}));hdl.appendChild(ce("div",{cls:"page-sub",text:S.lyrics.length+" Texte"}));hd.appendChild(hdl);
-  if(S.user.role==="admin"){var ab=ce("button",{cls:"btn btn-red",text:"+ Text hinzuf\u00fcgen"});ab.addEventListener("click",openLyricModal);hd.appendChild(ab);}
+  if(isAdm()){var ab=ce("button",{cls:"btn btn-red",text:"+ Text hinzuf\u00fcgen"});ab.addEventListener("click",openLyricModal);hd.appendChild(ab);}
   page.appendChild(hd);
-  if(S.user.role==="admin"){
+  if(isAdm()){
     var mdhint=ce("div",{style:"border-left:3px solid var(--border);padding:.5rem .9rem;margin-bottom:.9rem;font-size:12px;color:var(--muted);line-height:1.8;background:var(--parch);border-radius:0 var(--rs) var(--rs) 0"});
     mdhint.innerHTML="<strong style='color:var(--text);font-family:var(--serif)'>Markdown</strong> &nbsp;&mdash;&nbsp; <code>**fett**</code> &rarr; <strong>fett</strong> &nbsp; <code>*kursiv*</code> &rarr; <em>kursiv</em> &nbsp; <code># Titel</code> &rarr; Überschrift &nbsp; Leerzeile = Abschnitt";
     page.appendChild(mdhint);
@@ -1184,7 +1233,7 @@ function buildTexte(){
     detCol=ce("div",{style:"flex:1 1 300px;min-width:0"});var dc=ce("div",{cls:"card"});
     var dhd=ce("div",{cls:"section-hd"});dhd.appendChild(ce("h2",{text:sel.title}));
     var dbtns=ce("div",{style:"display:flex;gap:6px"});
-    if(S.user.role==="admin"){var editlb=ce("button",{cls:"btn btn-sm",text:"Bearbeiten"});editlb.addEventListener("click",(function(sl){return function(){openLyricModal(sl);};})(sel));dbtns.appendChild(editlb);var delb=ce("button",{cls:"btn btn-sm btn-danger",text:"L\u00f6schen"});delb.addEventListener("click",function(){delLyric(sel.id);});dbtns.appendChild(delb);}
+    if(isAdm()){var editlb=ce("button",{cls:"btn btn-sm",text:"Bearbeiten"});editlb.addEventListener("click",(function(sl){return function(){openLyricModal(sl);};})(sel));dbtns.appendChild(editlb);var delb=ce("button",{cls:"btn btn-sm btn-danger",text:"L\u00f6schen"});delb.addEventListener("click",function(){delLyric(sel.id);});dbtns.appendChild(delb);}
     if(sel.type==="pdf"&&sel.pdf_url){var dlb=ce("a",{cls:"btn btn-sm btn-red",text:"\uD83D\uDCC5 PDF \u00f6ffnen",href:sel.pdf_url,target:"_blank"});dbtns.appendChild(dlb);}
     var clb=ce("button",{cls:"btn btn-sm",text:"\u00d7"});clb.addEventListener("click",function(){S.selLyric=null;showPage("texte");});dbtns.appendChild(clb);
     dhd.appendChild(dbtns);dc.appendChild(dhd);

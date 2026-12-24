@@ -69,18 +69,59 @@ if($method==='POST'){
         json_response(['ok'=>true]);
     }
     require_admin();
+
+    // Batch-Import: {"import":[{title,date,time,time_to,location},...]}
+    if(isset($d['import'])&&is_array($d['import'])){
+        $created=0;$updated=0;$skipped=[];
+        $pdo=db();
+        $sel=$pdo->prepare("SELECT id FROM rehearsals WHERE title=? AND date=?");
+        $ins=$pdo->prepare("INSERT INTO rehearsals (title,date,time,time_to,location) VALUES (?,?,?,?,?)");
+        $upd=$pdo->prepare("UPDATE rehearsals SET time=?,time_to=?,location=? WHERE id=?");
+        $pdo->beginTransaction();
+        try{
+            foreach($d['import'] as $i=>$r){
+                $title=trim((string)($r['title']??''));
+                $date=trim((string)($r['date']??''));
+                $okDate=preg_match('/^(\d{4})-(\d{2})-(\d{2})$/',$date,$m)&&checkdate((int)$m[2],(int)$m[3],(int)$m[1]);
+                if($title===''||!$okDate){$skipped[]=$i+1;continue;}
+                $time=(!empty($r['time'])&&preg_match('/^\d{1,2}:\d{2}/',$r['time']))?$r['time']:'19:30';
+                $to=(!empty($r['time_to'])&&preg_match('/^\d{1,2}:\d{2}/',$r['time_to']))?$r['time_to']:null;
+                $loc=!empty($r['location'])?$r['location']:DEFAULT_LOCATION;
+                $sel->execute([$title,$date]);
+                $ex=$sel->fetch();
+                if($ex){$upd->execute([$time,$to,$loc,$ex['id']]);$updated++;}
+                else{$ins->execute([$title,$date,$time,$to,$loc]);$created++;}
+            }
+            $pdo->commit();
+        }catch(Throwable $e){
+            if($pdo->inTransaction())$pdo->rollBack();
+            json_response(['error'=>'Import fehlgeschlagen: '.$e->getMessage()],500);
+        }
+        json_response(['ok'=>true,'created'=>$created,'updated'=>$updated,'skipped'=>$skipped]);
+    }
+
     if(empty($d['title'])||empty($d['date'])) json_response(['error'=>'Titel und Datum erforderlich'],400);
     $loc=!empty($d['location'])?$d['location']:DEFAULT_LOCATION;
-    $stmt=db()->prepare("INSERT INTO rehearsals (title,date,time,time_to,location) VALUES (?,?,?,?,?)");
-    $stmt->execute([$d['title'],$d['date'],$d['time']??'19:30',$d['time_to']??null,$loc]);
+    try{
+        $stmt=db()->prepare("INSERT INTO rehearsals (title,date,time,time_to,location) VALUES (?,?,?,?,?)");
+        $stmt->execute([$d['title'],$d['date'],$d['time']??'19:30',$d['time_to']??null,$loc]);
+    }catch(PDOException $e){
+        if(($e->errorInfo[1]??0)==1062) json_response(['error'=>'Eine Probe mit gleichem Titel und Datum existiert bereits'],409);
+        throw $e;
+    }
     json_response(['id'=>db()->lastInsertId(),'ok'=>true]);
 }
 
 if($method==='PUT'){
     require_admin(); $d=body(); $id=(int)$d['id'];
     $loc=!empty($d['location'])?$d['location']:DEFAULT_LOCATION;
-    db()->prepare("UPDATE rehearsals SET title=?,date=?,time=?,time_to=?,location=? WHERE id=?")
-        ->execute([$d['title'],$d['date'],$d['time'],$d['time_to']??null,$loc,$id]);
+    try{
+        db()->prepare("UPDATE rehearsals SET title=?,date=?,time=?,time_to=?,location=? WHERE id=?")
+            ->execute([$d['title'],$d['date'],$d['time'],$d['time_to']??null,$loc,$id]);
+    }catch(PDOException $e){
+        if(($e->errorInfo[1]??0)==1062) json_response(['error'=>'Eine Probe mit gleichem Titel und Datum existiert bereits'],409);
+        throw $e;
+    }
     json_response(['ok'=>true]);
 }
 
