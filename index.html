@@ -324,7 +324,7 @@ nav{background:#fff;border-bottom:1px solid var(--border);position:sticky;top:0;
 
 <div id="modal-container"></div>
 <div id="toast"></div>
-<div id="version-bar">Constaphonix &nbsp;&middot;&nbsp; CL v1.00.07</div>
+<div id="version-bar">Constaphonix &nbsp;&middot;&nbsp; CL v1.00.08</div>
 
 <script>
 "use strict";
@@ -1048,7 +1048,7 @@ function buildExcel(year){
     pageSetup:{orientation:"landscape",paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:1},
     views:[{state:"frozen",xSplit:4,ySplit:3}]
   });
-  ws.headerFooter.oddHeader="&L&KFF0000Constaphonics&CStand: "+stand;
+  ws.headerFooter.oddHeader="&L&KFF0000Constaphonix&CStand: "+stand;
   var FIRST=5,LAST=4+rehs.length;
   function colL(n){return ws.getColumn(n).letter;}
   ws.getColumn(1).width=4.7;ws.getColumn(2).width=11.5;ws.getColumn(3).width=17;ws.getColumn(4).width=4.5;
@@ -1056,7 +1056,7 @@ function buildExcel(year){
   ws.getRow(1).height=25;
 
   // Kopf
-  var a1=ws.getCell(1,1);a1.value="Constaphonics  "+year;a1.font={name:FONT,size:14,bold:true};a1.alignment={horizontal:"left",vertical:"middle"};
+  var a1=ws.getCell(1,1);a1.value="Constaphonix  "+year;a1.font={name:FONT,size:14,bold:true};a1.alignment={horizontal:"left",vertical:"middle"};
   ws.getCell(1,4).value="Pr\u00e4";ws.getCell(2,4).value="senz";
   [1,2].forEach(function(r){var c=ws.getCell(r,4);c.font={name:FONT,size:9};c.alignment={horizontal:"center",vertical:"middle"};});
   var span={};
@@ -1138,7 +1138,8 @@ function buildExcel(year){
   return wb.xlsx.writeBuffer().then(function(buf){
     var blob=new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
     var a=document.createElement("a");a.href=URL.createObjectURL(blob);
-    a.download="Constaphonics_"+year+"_Anwesenheit.xlsx";
+    var nd=new Date(),pd=function(n){return String(n).padStart(2,"0");};
+    a.download="Constaphonix_"+year+"_Anwesenheit_"+pd(nd.getDate())+pd(nd.getMonth()+1)+pd(nd.getFullYear()%100)+".xlsx";
     document.body.appendChild(a);a.click();document.body.removeChild(a);
     setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
   });
